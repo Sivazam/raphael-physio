@@ -208,6 +208,25 @@ async function mirrorContent() {
   console.log(`hours: ${hourRows.length} doc(s)`);
 }
 
+/** Prunes stale docs from every CONTENT collection mirrored above. */
+async function pruneCollections() {
+  const [services, serviceCategories, exercises, exerciseCategories, therapists, stories] =
+    await Promise.all([
+      db.service.findMany({ select: { id: true } }),
+      db.serviceCategory.findMany({ select: { id: true } }),
+      db.exercise.findMany({ select: { id: true } }),
+      db.exerciseCategory.findMany({ select: { id: true } }),
+      db.therapist.findMany({ select: { id: true } }),
+      db.patientStory.findMany({ select: { id: true } }),
+    ]);
+  await pruneCollection("services", services.map((s) => s.id), "services");
+  await pruneCollection("serviceCategories", serviceCategories.map((c) => c.id), "categories");
+  await pruneCollection("exercises", exercises.map((e) => e.id), "exercises");
+  await pruneCollection("exerciseCategories", exerciseCategories.map((c) => c.id), "exerciseCategories");
+  await pruneCollection("team", therapists.map((t) => t.id), "team");
+  await pruneCollection("stories", stories.map((s) => s.id), "stories");
+}
+
 /** parseJsonArray for shapes that may be objects (faqs, milestones). */
 function safeJson(value: string): unknown[] {
   try {
@@ -216,6 +235,28 @@ function safeJson(value: string): unknown[] {
   } catch {
     return [];
   }
+}
+
+/**
+ * Removes mirror-collection docs whose ids are not part of the current
+ * local content (e.g. rows from an earlier seed whose ids changed with a
+ * database reset, or content the clinic retired). Collections holding
+ * live user data (appointments, messages, users, googleReviews) are NEVER
+ * passed here.
+ */
+async function pruneCollection(
+  collection: string,
+  keepIds: string[],
+  label: string
+) {
+  const keep = new Set(keepIds);
+  const existing = await fsList(collection);
+  const stale = existing.filter((doc) => !keep.has(doc.id));
+  for (const doc of stale) {
+    await fsDelete(collection, doc.id);
+  }
+  if (stale.length > 0)
+    console.log(`${collection}: pruned ${stale.length} stale doc(s) not present locally [${label}]`);
 }
 
 async function cleanupScratch() {
@@ -231,6 +272,10 @@ async function main() {
   console.log("Mirroring local SQLite content → Firestore (project: raphaelphysiocenter)…\n");
   await cleanupScratch();
   await mirrorContent();
+  // Prune superseded docs so the hosted store exactly mirrors local content
+  // (previous seeds keyed rows by their local ids — a reset database mints
+  // new ids, and unpruned leftovers would render as duplicates).
+  await pruneCollections();
   console.log("\nDone. The Vercel deployment now has its hosted datastore.");
 }
 

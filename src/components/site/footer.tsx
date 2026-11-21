@@ -5,7 +5,7 @@ import {
   MapPin,
   Clock,
   ArrowRight,
-  ArrowUp,
+  MessageCircle,
 } from "lucide-react";
 import { LogoEmblem } from "@/components/site/logo";
 import type { ClinicInfo, DayHours } from "@/lib/settings";
@@ -60,7 +60,7 @@ function HoursLine({ hours }: { hours: DayHours[] }) {
           <span className="text-primary-foreground/85">{g.text}</span>
         </li>
       ))}
-      <li className="pt-1.5 text-xs text-primary-foreground/60">
+      <li className="pt-1.5 text-xs text-primary-foreground/70">
         Public holidays may differ — call to confirm.
       </li>
     </ul>
@@ -73,6 +73,11 @@ export function SiteFooter({ settings, hours, services }: FooterProps) {
 
   return (
     <footer className="mt-auto bg-ink text-primary-foreground">
+      {/* brand ribbon — the logo's gold and runner-red woven together */}
+      <div
+        aria-hidden="true"
+        className="h-1 w-full bg-gradient-to-r from-clay via-brand-red to-clay"
+      />
       {/* ---- top: brand statement + columns ---- */}
       <div className="site-container grid gap-12 py-16 sm:py-20 lg:grid-cols-[1.25fr_1fr_1fr_1fr] lg:gap-10">
         {/* Brand */}
@@ -93,14 +98,18 @@ export function SiteFooter({ settings, hours, services }: FooterProps) {
           <p className="mt-6 font-display text-2xl italic text-clay">
             &ldquo;{SITE.motto}&rdquo;
           </p>
+          <p className="mt-3 font-display text-sm italic text-clay/85">
+            &ldquo;{SITE.healingPhrase}&rdquo;
+          </p>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-primary-foreground/80">
-            In-patient &amp; day care rehabilitation on Jampet Road,
-            Rajamahendravaram — physiotherapy, recovery support, and
-            therapist-guided exercise resources.
+            Assessment-led physiotherapy and rehabilitation on Jampet Road,
+            Rajamahendravaram — personalised outpatient care, advanced
+            therapeutic techniques, and dedicated in-patient &amp; day care
+            programmes.
           </p>
           <p className="mt-5 max-w-xs border-l-2 border-clay/50 pl-4 text-xs leading-relaxed text-primary-foreground/65">
-            For medical emergencies, please visit the nearest hospital
-            emergency department.
+            {SITE.trustPhrase} · For medical emergencies, please visit the
+            nearest hospital emergency department.
           </p>
         </div>
 
@@ -123,7 +132,7 @@ export function SiteFooter({ settings, hours, services }: FooterProps) {
                 <span>
                   {settings.phonePrimaryDisplay}
                   {settings.phoneAlternateDisplay && (
-                    <span className="block text-primary-foreground/70">
+                    <span className="block text-primary-foreground/75">
                       {settings.phoneAlternateDisplay}
                     </span>
                   )}
@@ -144,6 +153,25 @@ export function SiteFooter({ settings, hours, services }: FooterProps) {
                 </a>
               </li>
             )}
+            <li>
+              <a
+                href={SITE.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-sweep flex items-start gap-3"
+              >
+                <MessageCircle
+                  className="mt-0.5 h-4 w-4 shrink-0 text-clay/80"
+                  aria-hidden="true"
+                />
+                <span>
+                  WhatsApp
+                  <span className="block text-primary-foreground/75">
+                    {settings.phonePrimaryDisplay}
+                  </span>
+                </span>
+              </a>
+            </li>
             <li>
               <a
                 href={settings.mapsUrl}
@@ -194,6 +222,8 @@ export function SiteFooter({ settings, hours, services }: FooterProps) {
                 label: s.name,
               })),
               { href: "/exercises", label: "Exercise library" },
+              { href: "/patient-education", label: "Understanding pain & healing" },
+              { href: "/hyderabad", label: "Hyderabad consultations" },
               { href: "/book", label: "Book an appointment" },
               { href: "/about", label: "About the centre" },
               { href: "/contact", label: "Contact & directions" },
@@ -229,27 +259,18 @@ export function SiteFooter({ settings, hours, services }: FooterProps) {
             © {year} {`Raphael Physiotherapy & Rehabilitation Centre`}.
             Rajamahendravaram, Andhra Pradesh.
           </p>
-          <div className="flex items-center gap-5">
-            <ul className="flex items-center gap-5">
-              <li>
-                <Link href="/privacy" className="link-sweep">
-                  Privacy
-                </Link>
-              </li>
-              <li>
-                <Link href="/terms" className="link-sweep">
-                  Terms
-                </Link>
-              </li>
-            </ul>
-            <a
-              href="#main-content"
-              className="hidden h-9 w-9 items-center justify-center rounded-full border border-primary-foreground/25 text-primary-foreground/80 transition-colors hover:border-clay hover:text-clay sm:inline-flex"
-              aria-label="Back to top"
-            >
-              <ArrowUp className="h-4 w-4" aria-hidden="true" />
-            </a>
-          </div>
+          <ul className="flex items-center gap-5">
+            <li>
+              <Link href="/privacy" className="link-sweep">
+                Privacy
+              </Link>
+            </li>
+            <li>
+              <Link href="/terms" className="link-sweep">
+                Terms
+              </Link>
+            </li>
+          </ul>
         </div>
       </div>
     </footer>

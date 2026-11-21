@@ -25,9 +25,11 @@ import { scryptHash } from "../src/lib/auth-crypto";
 import {
   BAKED_EXERCISE_CATEGORIES,
   BAKED_HOURS,
+  BAKED_REVIEWS,
   BAKED_SERVICE_CATEGORIES,
   EXERCISE_SEED_ROWS,
   SERVICE_SEED_ROWS,
+  THERAPIST_SEED_ROWS,
 } from "../src/lib/baked-content";
 
 const db = new PrismaClient();
@@ -42,13 +44,11 @@ async function main() {
   // ---------------------------------------------------------------- settings
   await db.clinicSetting.upsert({
     where: { id: "singleton" },
-    update: {},
-    create: {
-      id: "singleton",
+    update: {
       phonePrimary: "+919959274929",
-      phoneAlternate: "08832470757",
+      phoneAlternate: "+919985868008",
       email: "raphaelphysiotherapyclinic@gmail.com",
-      addressLine1: "26-3-23/3, Ground Floor",
+      addressLine1: "26-3-23/3, Ground & 1st Floors",
       addressLine2:
         "Beside Sunstar Hospital and Venki's Delight, Jampet Road",
       addressLine3: "Opposite Hotel Anand Regency, Kambala Peta",
@@ -56,17 +56,33 @@ async function main() {
       state: "Andhra Pradesh",
       postcode: "533103",
       country: "India",
-      mapsUrl:
-        "https://www.google.com/maps/search/?api=1&query=Raphael+Physiotherapy+and+Rehabilitation+Centre+Jampet+Road+Rajamahendravaram",
-      googleReviewsUrl:
-        "https://www.google.com/maps/search/?api=1&query=Raphael+Physiotherapy+and+Rehabilitation+Centre+Jampet+Road+Rajamahendravaram",
+      mapsUrl: "https://maps.google.com/?cid=6763952568799061372",
+      googleReviewsUrl: "https://maps.google.com/?cid=6763952568799061372",
+      bookingNotes:
+        "Walk-ins are welcome during clinic hours — or request a slot here and we confirm by phone. Initial consultation ₹300.",
+    },
+    create: {
+      id: "singleton",
+      phonePrimary: "+919959274929",
+      phoneAlternate: "+919985868008",
+      email: "raphaelphysiotherapyclinic@gmail.com",
+      addressLine1: "26-3-23/3, Ground & 1st Floors",
+      addressLine2:
+        "Beside Sunstar Hospital and Venki's Delight, Jampet Road",
+      addressLine3: "Opposite Hotel Anand Regency, Kambala Peta",
+      city: "Rajamahendravaram",
+      state: "Andhra Pradesh",
+      postcode: "533103",
+      country: "India",
+      mapsUrl: "https://maps.google.com/?cid=6763952568799061372",
+      googleReviewsUrl: "https://maps.google.com/?cid=6763952568799061372",
       bookingMode: "internal",
-      sundayBookingEnabled: false, // discovery-call requirement; configurable
+      sundayBookingEnabled: false,
       minBookingDateOffset: 1,
       maxBookingDateOffset: 30,
       slotDurationMinutes: 30,
       bookingNotes:
-        "This sends an appointment request — our team will confirm the slot by phone.",
+        "Walk-ins are welcome during clinic hours — or request a slot here and we confirm by phone. Initial consultation ₹300.",
       smsProvider: "msg91",
       smsReminderHours: 24,
       // Social links intentionally absent: profiles not verified yet.
@@ -92,8 +108,7 @@ async function main() {
   }
 
   // ------------------------------------------------------------- categories
-  // Published categories from baked-content + the draft "pending
-  // confirmation" category that holds unconfirmed public listings.
+  // Published categories from baked-content.
   for (const c of BAKED_SERVICE_CATEGORIES) {
     await db.serviceCategory.upsert({
       where: { slug: c.slug },
@@ -113,59 +128,20 @@ async function main() {
       },
     });
   }
-  await db.serviceCategory.upsert({
-    where: { slug: "additional-therapies" },
-    update: {
-      name: "Additional Therapies — pending confirmation",
-      description:
-        "Public listings hint at further offerings. These stay drafts until the clinic confirms them.",
-      status: "draft",
-    },
-    create: {
-      name: "Additional Therapies — pending confirmation",
-      slug: "additional-therapies",
-      description:
-        "Public listings hint at further offerings. These stay drafts until the clinic confirms them.",
-      status: "draft",
-      sortOrder: 9,
-    },
-  });
 
   // ---------------------------------------------------------------- services
-  // Published services from baked-content; drafts — public listings hint at
-  // these; they stay unpublished until the clinic confirms them.
-  const draftServices = [
-    {
-      slug: "acupuncture",
-      name: "Acupuncture (pending confirmation)",
-      categorySlug: "additional-therapies",
-      tagline: "Listed publicly — awaiting clinic confirmation",
-      summary:
-        "Public business listings mention acupuncture. This service page remains a draft until the clinic confirms the offering and approves content.",
-      description:
-        "Draft placeholder. Do not publish until the clinic confirms this service and approves the description.",
+  // Published services from baked-content. Superseded draft placeholders
+  // (from before the clinic supplied its full content list) are removed so
+  // they cannot linger as drafts in the admin CMS.
+  await db.service.deleteMany({
+    where: {
+      slug: { in: ["acupuncture", "chiropractic-osteopathy"] },
+      status: "draft",
     },
-    {
-      slug: "womens-health-physiotherapy",
-      name: "Women's Health Physiotherapy (pending confirmation)",
-      categorySlug: "additional-therapies",
-      tagline: "Listed publicly — awaiting clinic confirmation",
-      summary:
-        "Public business listings mention women's health. This service page remains a draft until the clinic confirms the offering and approves content.",
-      description:
-        "Draft placeholder. Do not publish until the clinic confirms this service and approves the description.",
-    },
-    {
-      slug: "chiropractic-osteopathy",
-      name: "Chiropractic & Osteopathy (pending confirmation)",
-      categorySlug: "additional-therapies",
-      tagline: "Listed publicly — awaiting clinic confirmation",
-      summary:
-        "Public business categories mention chiropractic and osteopathy. This page remains a draft until the clinic confirms what is actually offered.",
-      description:
-        "Draft placeholder. Do not publish until the clinic confirms this service and approves the description.",
-    },
-  ];
+  });
+  await db.serviceCategory.deleteMany({
+    where: { slug: "additional-therapies", status: "draft" },
+  });
 
   const categories = await db.serviceCategory.findMany();
   const catBySlug = new Map(categories.map((c) => [c.slug, c.id]));
@@ -209,49 +185,34 @@ async function main() {
     });
   }
 
-  for (const s of draftServices) {
-    await db.service.upsert({
-      where: { slug: s.slug },
-      update: { imageUrl: null },
-      create: {
-        name: s.name,
-        slug: s.slug,
-        tagline: s.tagline,
-        summary: s.summary,
-        description: s.description,
-        conditions: "[]",
-        approach: null,
-        faqs: "[]",
-        imageUrl: null,
-        featured: false,
-        status: "draft",
-        sortOrder: 90 + draftServices.indexOf(s),
-        categoryId: catBySlug.get(s.categorySlug) ?? null,
-      },
-    });
-  }
-
   // -------------------------------------------------------------- therapists
-  // NO real names were provided — drafts only, never published as-is.
-  const therapistDrafts = [
-    {
-      name: "[Add lead physiotherapist name]",
-      slug: "lead-physiotherapist",
-      title: "Physiotherapist",
-      bio: "Replace this draft with the therapist's approved professional biography, qualifications, and areas of expertise before publishing.",
+  // Clinic-approved profiles (content brief Q08–Q10 + doctors board) —
+  // seeded as PUBLISHED. Superseded placeholder drafts are removed.
+  await db.therapist.deleteMany({
+    where: {
+      slug: { in: ["lead-physiotherapist", "therapist-two"] },
+      status: "draft",
     },
-    {
-      name: "[Add second therapist name]",
-      slug: "therapist-two",
-      title: "Physiotherapist",
-      bio: "Replace this draft with the therapist's approved professional biography, qualifications, and areas of expertise before publishing.",
-    },
-  ];
-  for (const t of therapistDrafts) {
+  });
+  for (const t of THERAPIST_SEED_ROWS) {
     await db.therapist.upsert({
       where: { slug: t.slug },
-      update: {},
-      create: { ...t, status: "draft", languages: "[]", expertise: "[]" },
+      update: {
+        name: t.name,
+        title: t.title,
+        qualifications: t.qualifications,
+        bio: t.bio,
+        languages: t.languages,
+        expertise: t.expertise,
+        photoUrl: null,
+        status: "published",
+        sortOrder: t.sortOrder,
+      },
+      create: {
+        ...t,
+        photoUrl: null,
+        status: "published",
+      },
     });
   }
 
@@ -338,6 +299,39 @@ async function main() {
     create: { id: "singleton", provider: null, reviewCount: 0 },
   });
 
+  // ------------------------------------------------- collected public reviews
+  // Real patient reviews collected verbatim from the clinic's public
+  // listings (Google Maps / Justdial / Lybrate — see BAKED_REVIEWS for the
+  // provenance contract). Upserted by stable id so a re-seed never
+  // duplicates them; rows written later by the Google Places sync simply
+  // join the same cache.
+  for (const r of BAKED_REVIEWS) {
+    await db.googleReview.upsert({
+      where: { id: r.id },
+      update: {
+        authorName: r.authorName,
+        rating: r.rating,
+        text: r.text,
+        relativeTime: r.relativeTime,
+        postedAt: r.postedAt ? new Date(r.postedAt) : null,
+        source: r.source,
+        sourceUrl: r.sourceUrl,
+        syncedAt: new Date(r.syncedAt),
+      },
+      create: {
+        id: r.id,
+        authorName: r.authorName,
+        rating: r.rating,
+        text: r.text,
+        relativeTime: r.relativeTime,
+        postedAt: r.postedAt ? new Date(r.postedAt) : null,
+        source: r.source,
+        sourceUrl: r.sourceUrl,
+        syncedAt: new Date(r.syncedAt),
+      },
+    });
+  }
+
   // ------------------------------------------------------------ admin user
   // Always (re-)sync the admin credentials on seed so the .env password is
   // authoritative — a stale hash from an earlier run would lock staff out.
@@ -361,6 +355,7 @@ async function main() {
     exercises: await db.exercise.count(),
     categories: await db.serviceCategory.count(),
     therapists: await db.therapist.count(),
+    reviews: await db.googleReview.count(),
   };
   console.log("Seed complete:", counts);
 }

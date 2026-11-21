@@ -41,6 +41,7 @@
   --color-clay: var(--clay);
   --color-clay-deep: var(--clay-deep);
   --color-brand-red: var(--brand-red);
+  --color-brand-red-deep: var(--brand-red-deep);
   --color-brand-gold: var(--brand-gold);
   --color-brand-deep: var(--brand-deep);
   --color-sage-mid: var(--sage-mid);
@@ -74,8 +75,9 @@
   --secondary: oklch(0.921 0.022 85);
   --secondary-foreground: oklch(0.29 0.02 62);
 
+  /* Body copy a step darker for comfortable AA contrast on cream */
   --muted: oklch(0.946 0.012 92);
-  --muted-foreground: oklch(0.452 0.021 75);
+  --muted-foreground: oklch(0.415 0.02 72);
 
   --accent: oklch(0.931 0.026 85);
   --accent-foreground: oklch(0.29 0.02 62);
@@ -103,10 +105,13 @@
   --sidebar-ring: oklch(0.66 0.125 88);
 
   /* Bespoke brand extensions — tuned to the clinic's real logo
-     (golden crescent ≈ #D8C03C, red runner ≈ #FC2424, black lettering) */
+     (golden crescent ≈ #D9A62E, red runner ≈ #E8262B, black lettering) */
   --clay: oklch(0.76 0.125 90);
   --clay-deep: oklch(0.58 0.115 85);
-  --brand-red: oklch(0.552 0.19 27);
+  /* True logo red (≈ #C7302A — the emblem's runner red nudged just dark
+     enough for AA white-on-red buttons) with a deeper crimson companion */
+  --brand-red: oklch(0.555 0.199 27);
+  --brand-red-deep: oklch(0.45 0.172 26);
   --brand-gold: oklch(0.76 0.125 90);
   --brand-deep: oklch(0.215 0.016 62);
   --sage-mid: oklch(0.795 0.03 85);
@@ -163,7 +168,8 @@
 
   --clay: oklch(0.8 0.1 90);
   --clay-deep: oklch(0.72 0.11 88);
-  --brand-red: oklch(0.62 0.16 30);
+  --brand-red: oklch(0.625 0.182 27);
+  --brand-red-deep: oklch(0.55 0.17 27);
   --brand-gold: oklch(0.8 0.1 90);
   --brand-deep: oklch(0.18 0.012 62);
   --sage-mid: oklch(0.52 0.03 85);
@@ -332,6 +338,11 @@
     @apply bg-clay text-primary shadow-[0_10px_30px_-12px_oklch(0.58_0.115_85_/_0.65)] hover:bg-clay-deep hover:text-primary-foreground;
   }
 
+  /* The "runner" red — used sparingly for the single strongest action */
+  .btn-red {
+    @apply bg-brand-red text-white shadow-[0_10px_30px_-12px_oklch(0.46_0.177_26_/_0.6)] hover:bg-brand-red-deep;
+  }
+
   .btn-ink {
     @apply bg-primary text-primary-foreground hover:bg-ink-soft;
   }
@@ -362,6 +373,21 @@
   .link-sweep:hover,
   .link-sweep:focus-visible {
     background-size: 100% 1px;
+  }
+
+  /* Red action underline — same sweep geometry, logo-red stroke.
+     Reserved for the site's "go" affordances (arrows, primary links). */
+  .link-sweep-red {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1.5px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    padding-bottom: 2px;
+  }
+  .link-sweep-red:hover,
+  .link-sweep-red:focus-visible {
+    background-size: 100% 1.5px;
   }
 
   /* Film grain — applied as a fixed overlay component */
@@ -484,15 +510,16 @@
   -webkit-text-stroke: 1px oklch(0.973 0.011 90 / 0.22);
 }
 
-/* Editorial drop cap for manifesto paragraphs */
+/* Editorial drop cap for manifesto paragraphs — the runner red
+   that gives the emblem its energy */
 .drop-cap::first-letter {
   font-family: var(--font-fraunces), Georgia, serif;
   font-weight: 600;
   font-style: italic;
   float: left;
-  font-size: 3.4em;
-  line-height: 0.82;
-  padding-right: 0.12em;
-  padding-top: 0.06em;
-  color: var(--clay-deep);
+  font-size: 3.1em;
+  line-height: 0.8;
+  padding-right: 0.18em;
+  padding-top: 0.14em;
+  color: var(--brand-red);
 }

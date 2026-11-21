@@ -14,7 +14,7 @@ import { PageHeader } from "@/components/site/page-header";
 import { SectionHeading } from "@/components/site/section-heading";
 import { Reveal } from "@/components/site/reveal";
 import { CtaBand } from "@/components/site/cta-band";
-import { db } from "@/lib/db";
+import { getPublishedTherapists } from "@/lib/catalog";
 import { getSettings } from "@/lib/settings";
 import { parseJsonArray } from "@/lib/content";
 import { SITE } from "@/lib/site";
@@ -22,22 +22,19 @@ import { SITE } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Our Team",
   description:
-    "Meet the physiotherapists behind Raphael Physiotherapy & Rehabilitation Centre, Rajamahendravaram — individual profiles are being prepared with the clinic's team.",
+    "Meet the physiotherapists behind Raphael Physiotherapy & Rehabilitation Centre, Rajamahendravaram — Dr. V. Bharat (Founder & Chief Physiotherapist), Dr. D. Roja Vandana and Dr. G. Sunil Kumar.",
   alternates: { canonical: "/team" },
   openGraph: {
     title: "Our Team",
     description:
-      "The physiotherapists behind Raphael Physiotherapy & Rehabilitation Centre — profiles are published only once approved by the clinic.",
+      "The physiotherapists behind Raphael Physiotherapy & Rehabilitation Centre — qualifications, expertise and the programmes each leads.",
   },
 };
 
 async function getTherapists() {
-  return db.therapist
-    .findMany({
-      where: { status: "published" },
-      orderBy: { sortOrder: "asc" },
-    })
-    .catch(() => []);
+  // Catalog accessor: database rows when present, baked clinic-approved
+  // profiles otherwise (serverless deploys).
+  return getPublishedTherapists();
 }
 
 export default async function TeamPage() {
@@ -51,7 +48,7 @@ export default async function TeamPage() {
       <PageHeader
         kicker="Our team"
         title="The people behind your rehabilitation"
-        lede="Rehabilitation is personal work — it deserves to be done by people you know by name. This page introduces the physiotherapists at the centre, properly and only with their approval."
+        lede="Rehabilitation is personal work — it deserves to be done by people you know by name. These are the physiotherapists at the centre, introduced with their own approved qualifications and areas of expertise."
       />
 
       {therapists.length > 0 ? (
@@ -66,7 +63,7 @@ export default async function TeamPage() {
                 id="therapists-heading"
                 kicker="Therapists"
                 title="Meet the team"
-                lede="Every programme at the centre is guided by its physiotherapists — here's who you'll meet."
+                lede="Every programme at the centre is guided by its physiotherapists — here's who you'll meet. All three communicate in English and Telugu."
               />
             </Reveal>
             <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -218,8 +215,8 @@ export default async function TeamPage() {
                     />
                   </div>
                   <p className="mt-3 text-xs text-muted-foreground">
-                    Illustrative photography — clinic-supplied photographs of
-                    the team will replace it before launch.
+                    Illustrative photography — clinic-supplied portraits of
+                    the treating team will replace it before launch.
                   </p>
                 </div>
               </Reveal>
@@ -280,7 +277,7 @@ export default async function TeamPage() {
 
       <CtaBand
         title="The surest way to know a team: be cared for by it."
-        body="Book a first visit and meet the physiotherapists who would guide your programme — or call with any question before you decide."
+        body="Book a first assessment and meet the physiotherapists who would guide your programme — or call with any question before you decide."
         extraLink={{ label: "About the centre", href: "/about" }}
         note="This sends an appointment request — our team confirms the slot by phone. Sunday bookings are unavailable."
       />

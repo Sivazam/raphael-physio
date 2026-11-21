@@ -21,7 +21,7 @@ const archivo = Archivo({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: `${SITE.name} — In-Patient & Day Care, Rajamahendravaram`,
+    default: `${SITE.name} — Integrated & Advanced Physiotherapy Centre, Rajamahendravaram`,
     template: `%s · ${SITE.shortName}`,
   },
   description: SITE.description,
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: SITE.name,
-    title: `${SITE.name} — In-Patient & Day Care, Rajamahendravaram`,
+    title: `${SITE.name} — Integrated & Advanced Physiotherapy Centre, Rajamahendravaram`,
     description: SITE.description,
     locale: "en_IN",
   },

@@ -5,23 +5,32 @@ This is the honest launch checklist: everything the website needs from
 without compromising the project's content policy — *never publish
 unverified facts, testimonials, statistics, or credentials*.
 
+> **2026-11 content brief applied:** Q01–Q30 + the Section 09 content library
+> have been implemented — outpatient-led identity, the full service /
+technique / condition catalogue, the real treating team, Mon–Sat 9 AM–8 PM
+> hours, ₹300 initial consultation, Hyderabad & outreach page, and the
+> pain-and-healing education article. Items marked ✔ below were resolved by
+> that brief; ☐ items remain outstanding.
+
 Everything currently live that depends on these items is either a
 clearly-labelled placeholder (illustrative photography, general service copy
 pending approval) or an honest empty state.
 
-**Legend:** ☐ needed · status notes describe what exists today.
+**Legend:** ☐ needed · ✔ resolved by the content brief · status notes describe what exists today.
 
 ---
 
 ## 1. Real facility photography (replaces illustrative placeholders)
 
-☐ **Photographs of the actual centre**, taken by or for the clinic:
+☐ **Photographs of the actual centre**, taken by or for the clinic (Q08 says
+original photographs will be supplied):
 
 - Reception / waiting area
 - Treatment rooms (at least one with a plinth in normal use)
 - Rehabilitation gym & equipment (parallel bars, treadmill, bikes, pulleys…)
 - In-patient room(s) (bed, surroundings — reassuring, not clinical-cold)
 - Exterior / signage on Jampet Road (helps patients recognise the entrance)
+- Portraits of Dr. V. Bharat, Dr. D. Roja Vandana, Dr. G. Sunil Kumar
 - Gait-training or hands-on treatment in progress — **only if the patients
   and staff in frame give written photo consent**
 
@@ -36,24 +45,23 @@ possible). They will be optimised by `scripts/prepare-assets.ts`.
 
 ## 2. Therapist profiles (with each physiotherapist's approval)
 
-☐ For every physiotherapist to be listed on /team:
+✔ **Resolved by the brief (Q08–Q10 + doctors board):** the three profiles are
+seeded published — Dr. V. Bharat (Founder & Chief Physiotherapist, MPT
+(Sports), FOMT), Dr. D. Roja Vandana (Senior Physiotherapist, BPT, FNMT —
+women's health & pelvic-floor), Dr. G. Sunil Kumar (Consultant
+Physiotherapist, BPT, FOMT), each with qualifications, expertise badges and
+English/Telugu languages, served from the database AND the baked snapshot.
 
-- Full name and clinical title
-- Qualifications **exactly as they should appear publicly** (degrees,
-  specialisation) — ideally with council registration number for
-  verification
-- Years of experience (only if the clinic wants it shown)
-- A short, factual bio (2–4 sentences) — we can draft from notes
-- Photograph (portrait; consent of the person shown)
-- Languages spoken
-- Areas of expertise (mapped to the service pages)
-
-Status: /team currently shows an honest empty state — profiles are seeded as
-**drafts only** and publish only with each individual's approval.
+☐ Still welcome, to enrich the profiles: portrait photographs (with each
+person's consent), universities + graduation years, years of experience (only
+if the clinic wants them shown), council registration numbers for
+verification.
 
 ## 3. Patient recovery stories (with written consent)
 
-☐ For each story to be published on /stories:
+☐ For each story to be published on /stories (the clinic's before-and-after
+treatment result boards and recovery-story collection are the source
+material — Q23):
 
 - The patient's own account (or an interview we may write up and have them
   approve)
@@ -67,17 +75,27 @@ story publishes without documented consent.
 
 ## 4. Google Business Profile access (for the reviews integration)
 
-☐ From whoever manages the clinic's Google listing:
+**Partially resolved (2026-11-21, with the clinic owner's approval):** the
+site now shows the clinic's real public ratings and reviews collected from
+its public listings — Google Maps 4.8 (direct place link
+`maps.google.com/?cid=6763952568799061372`), Justdial 4.7 with 78 customer
+ratings, Lybrate 4.3, plus verbatim reviews/excerpts from those listings,
+each attributed and linked (see `BAKED_REVIEWS` in `src/lib/baked-content.ts`
+for the provenance contract). None of it is edited or invented; the full
+history stays on each platform.
+
+Still outstanding for the automatic path: the Google Places API keys
+(`GOOGLE_PLACES_API_KEY` + `GOOGLE_PLACE_ID`) so new Google reviews sync
+themselves (the sync joins the same cache the collected reviews live in).
+Also, from whoever manages the clinic's Google listing:
 
 - Confirmation of which Google account owns the Business Profile
-- Access to set up the reviews API (the integration syncs reviews
-  server-side; it never invents or edits them)
 - Confirmation that the listing's address/phone/hours match the site
   (they are the site's source of verified public facts)
 
-Status: the reviews page and sync plumbing are being built so that with no
-credentials it fails **honestly** (no fabricated live reviews). Setup will
-be documented in `docs/google-reviews.md`.
+Status: the reviews page serves the collected reviews today; the sync
+plumbing stays ready — with no credentials it fails honestly and only the
+collected reviews serve. Setup is documented in `docs/deployment.md`.
 
 ## 5. SMS provider credentials (appointment notifications)
 
@@ -97,9 +115,13 @@ simply never claims a message was sent (each SMS job records
 
 ## 6. Social profile links
 
-☐ Verified URLs for any profile the clinic actually maintains and wants
-linked (Facebook, Instagram, LinkedIn, YouTube). Blank = not displayed —
-we will not link profiles we cannot verify belong to the clinic.
+**Resolved (2026-11-21):** the clinic's public profiles were each opened and
+matched to the clinic's own name/address/phone before being listed —
+Facebook (facebook.com/RaphaelPhysiotherapyClinic, 2 reviews) and Instagram
+(instagram.com/raphaelphysiotherapyclinic) are now verified public listings
+in `SITE.publicListings`, linked from the reviews surfaces. The Justdial and
+Lybrate listings are likewise verified and linked. Profiles the clinic does
+not maintain are still not displayed.
 
 ## 7. Final domain & DNS
 
@@ -124,17 +146,23 @@ until reviewed. Confirm:
 
 ## 9. Confirmation of operational facts
 
-☐ Items currently seeded as configurable drafts, needing clinic
-confirmation before they are treated as final:
+✔ **Resolved by the brief:** operating hours (Mon–Sat 9:00 AM–8:00 PM, Sunday
+closed — seeded + baked), initial consultation fee (₹300, treatment charges
+explained after assessment), primary/alternate phone numbers, WhatsApp
+number, email, address lines (Ground & 1st Floors), lift & wheelchair access,
+languages (English & Telugu), walk-ins without referral, the published
+service catalogue (11 services built from the Section 09 library), and the
+Hyderabad / Palakollu / Seethanagaram outreach schedules with venues.
 
-- **Operating hours** (Mon–Sat sessions; Sunday closed — confirm)
-- The **six published service descriptions** (professional general copy,
-  no outcome promises — read and approve each, or correct them)
-- The three draft services (neurological rehab variants) — publish or drop
+☐ Items still needing clinic confirmation before they are treated as final:
+
+- The **eleven published service descriptions** (professional copy built from
+  the brief's own wording — read and approve each, or correct them)
 - Booking window settings (how many days ahead, earliest bookable date)
 - Booking mode: internal request form vs. an external booking link
-- Any **impact statistics** the clinic wants shown — each requires a note
-  on how the number was verified; otherwise they stay off the site
+- Approximate first-visit and follow-up session durations (Q16 was left blank)
+- Any **impact statistics** the clinic wants shown — each requires a note on
+  how the number was verified; otherwise they stay off the site
 
 ## 10. Staffing the website
 
@@ -157,9 +185,9 @@ confirmation before they are treated as final:
 | 1 | Real facility photos | Final imagery | Placeholder photos misrepresent nothing (labelled) but undersell the centre |
 | 2 | Therapist profiles | /team content | Team page stays an honest empty state |
 | 3 | Patient stories + consent | /stories content | Stories page points to Google reviews instead |
-| 4 | Google Business Profile access | Live reviews | Reviews show an honest "not configured" state |
+| 4 | Google Business Profile access | Live reviews | Collected public ratings/reviews live; API sync dormant until keys arrive |
 | 5 | SMS credentials | SMS notifications | Requests work; no SMS is claimed as sent |
-| 6 | Social links | Footer/social display | Links simply don't display |
+| 6 | Social links | Reviews surfaces | Facebook, Instagram, Justdial & Lybrate verified and linked |
 | 7 | Final domain + DNS | Production deploy | Site cannot leave the staging URL |
 | 8 | Legal review | Privacy/Terms final | Policies remain self-declared drafts |
 | 9 | Hours/service confirmations | Final public facts | Configurable drafts keep serving |

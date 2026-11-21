@@ -154,7 +154,7 @@ export function ServicesIndex({ services }: { services: IndexService[] }) {
                   </span>
                 )}
 
-                <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border/80 transition-all duration-300 group-hover:border-clay group-hover:bg-clay group-hover:text-primary sm:h-12 sm:w-12">
+                <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border/80 transition-all duration-300 group-hover:border-brand-red group-hover:bg-brand-red group-hover:text-white sm:h-12 sm:w-12">
                   <ArrowUpRight
                     className="h-4.5 w-4.5 transition-transform duration-300 group-hover:rotate-45 sm:h-5 sm:w-5"
                     aria-hidden="true"

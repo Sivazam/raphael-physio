@@ -3,11 +3,16 @@ import Link from "next/link";
 import {
   CalendarCheck,
   Clock,
+  IndianRupee,
+  Languages,
   Mail,
   MapPin,
+  MessageCircle,
   Navigation,
   Phone,
   Siren,
+  Accessibility,
+  Building2,
 } from "lucide-react";
 import { PageHeader } from "@/components/site/page-header";
 import { Reveal } from "@/components/site/reveal";
@@ -21,7 +26,7 @@ import { SITE } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Contact & Directions",
   description:
-    "Call, visit, or message Raphael Physiotherapy & Rehabilitation Centre on Jampet Road, Rajamahendravaram — phones, email, hours, directions, and a form for non-urgent enquiries.",
+    "Call, WhatsApp, email, or visit Raphael Physiotherapy & Rehabilitation Centre on Jampet Road, Rajamahendravaram — phones, fees, hours, directions, accessibility details, and a form for non-urgent enquiries. Walk-ins welcome.",
   alternates: { canonical: "/contact" },
 };
 
@@ -174,6 +179,34 @@ export default async function ContactPage() {
                     <span className="text-sm text-primary-foreground/70">(alternate)</span>
                   </a>
                 )}
+                <a
+                  href={SITE.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-11 items-center gap-3 rounded-lg px-2 py-2 text-base transition-colors hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  <MessageCircle
+                    className="h-4 w-4 shrink-0 text-clay"
+                    aria-hidden="true"
+                  />
+                  <span className="font-medium">WhatsApp us</span>
+                  <span className="text-sm text-primary-foreground/70">
+                    {primaryDisplay}
+                  </span>
+                </a>
+                {SITE.phoneLandline && (
+                  <a
+                    href={`tel:${SITE.phoneLandline}`}
+                    className="flex min-h-11 items-center gap-3 rounded-lg px-2 py-2 text-base transition-colors hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    <Phone
+                      className="h-4 w-4 shrink-0 text-clay"
+                      aria-hidden="true"
+                    />
+                    <span className="font-medium">{SITE.phoneLandlineDisplay}</span>
+                    <span className="text-sm text-primary-foreground/70">(landline)</span>
+                  </a>
+                )}
                 {settings.email && (
                   <a
                     href={`mailto:${settings.email}`}
@@ -186,6 +219,30 @@ export default async function ContactPage() {
                     <span className="font-medium break-all">{settings.email}</span>
                   </a>
                 )}
+              </div>
+
+              <div className="relative mt-6 grid gap-3 border-t border-primary-foreground/15 pt-5 sm:grid-cols-3">
+                <p className="flex items-center gap-2 text-xs leading-relaxed text-primary-foreground/85">
+                  <CalendarCheck
+                    className="h-4 w-4 shrink-0 text-clay"
+                    aria-hidden="true"
+                  />
+                  Walk-ins welcome · no referral needed
+                </p>
+                <p className="flex items-center gap-2 text-xs leading-relaxed text-primary-foreground/85">
+                  <Languages
+                    className="h-4 w-4 shrink-0 text-clay"
+                    aria-hidden="true"
+                  />
+                  We speak English &amp; Telugu
+                </p>
+                <p className="flex items-center gap-2 text-xs leading-relaxed text-primary-foreground/85">
+                  <Accessibility
+                    className="h-4 w-4 shrink-0 text-clay"
+                    aria-hidden="true"
+                  />
+                  Lift &amp; wheelchair access
+                </p>
               </div>
 
               <p className="relative mt-6 border-t border-primary-foreground/15 pt-5 text-sm leading-relaxed text-primary-foreground/85">
@@ -225,9 +282,24 @@ export default async function ContactPage() {
                       aria-hidden="true"
                     />
                     <span>
-                      Ground floor, beside Sunstar Hospital and Venki&apos;s Delight —
-                      opposite Hotel Anand Regency. For an auto or taxi, &ldquo;Jampet
-                      Road, Sunstar Hospital&rdquo; is the landmark to give.
+                      Ground &amp; 1st floors (lift and wheelchair access), beside
+                      Sunstar Hospital — opposite Hotel Anand Regency. For an
+                      auto or taxi, &ldquo;Jampet Road, Sunstar Hospital&rdquo;
+                      is the landmark to give.
+                    </span>
+                  </p>
+                  <p className="flex gap-2.5 rounded-2xl border border-border/70 bg-secondary/50 px-4 py-3 text-sm leading-relaxed text-foreground/80">
+                    <IndianRupee
+                      className="mt-0.5 h-4 w-4 shrink-0 text-clay-deep"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      Initial consultation{" "}
+                      <span className="font-semibold">₹300</span>. Treatment
+                      charges depend on the condition and recommended plan —
+                      explained by the physiotherapist after assessment. Walk-ins
+                      are welcome during clinic hours; calling ahead reserves a
+                      time and reduces waiting.
                     </span>
                   </p>
                   <div className="flex flex-wrap gap-3.5 pt-1">
@@ -265,8 +337,36 @@ export default async function ContactPage() {
                   <HoursTable hours={hours} />
                   <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
                     Hours can change on public holidays — call to confirm before a
-                    special trip. Bookings are not taken for Sundays.
+                    special trip. Walk-ins are welcome during clinic hours;
+                    bookings are not taken for Sundays.
                   </p>
+                </CardContent>
+              </Card>
+            </Reveal>
+
+            <Reveal delay={0.22}>
+              <Card className="rounded-3xl">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-3 text-lg">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-clay/15 text-clay-deep">
+                      <Building2 className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    Consultations beyond Rajamahendravaram
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+                  <p>
+                    The team consults outside the city too — in Hyderabad every
+                    second weekend of the month, and at Palakollu (West Godavari)
+                    every second and fourth Tuesday, with a branch at
+                    Seethanagaram.
+                  </p>
+                  <Link
+                    href="/hyderabad"
+                    className="link-sweep inline-flex items-center gap-1.5 font-bold text-clay-deep"
+                  >
+                    Venues, schedules &amp; booking
+                  </Link>
                 </CardContent>
               </Card>
             </Reveal>

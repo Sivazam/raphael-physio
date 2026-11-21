@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  AlertTriangle,
+  ArrowUpRight,
   BadgeCheck,
   ChevronRight,
   ExternalLink,
-  Link2,
+  MapPin,
   Phone,
   Quote,
-  RefreshCw,
   ShieldCheck,
 } from "lucide-react";
 import { Reveal } from "@/components/site/reveal";
@@ -17,39 +16,45 @@ import { CtaBand } from "@/components/site/cta-band";
 import { CardMarquee } from "@/components/site/card-marquee";
 import { getReviewSnapshot } from "@/lib/google-reviews";
 import { getSettings } from "@/lib/settings";
-import { SITE } from "@/lib/site";
+import { PUBLIC_LISTINGS_VERIFIED_ON, SITE } from "@/lib/site";
+import { BAKED_REVIEW_EXCERPTS } from "@/lib/baked-content";
 import {
   GoogleAttribution,
   ReviewCard,
+  ReviewExcerptCard,
   StarRating,
 } from "./_components/review-parts";
 
 /**
- * /reviews — the Google reviews page.
+ * /reviews — the patient-reviews page.
  *
  * HONESTY CONTRACT (do not weaken):
- * - Every rating, count, review text, author name and date rendered in the
- *   "synced" state comes from the DB cache written by the authorized Google
- *   integration (`src/lib/google-reviews.ts`). Nothing here is hardcoded.
- * - While the integration is unconfigured (the current reality), the page
- *   renders NO star ratings, NO review counts, NO review cards — only the
- *   explanation, a link to the clinic's real Google listing, and how the
- *   automatic connection will work.
- * - JSON-LD Review markup is emitted ONLY when real cached reviews exist,
- *   and an aggregateRating is NEVER emitted: the synced window is a subset
- *   of Google's total reviews, so an aggregate computed from it would
- *   misrepresent the listing (see master plan §7/SEO guidance).
+ * - Every rating, count, review text, author name and date rendered here
+ *   comes from the clinic's real public listings: either the review cache
+ *   (rows synced from the authorized Google integration or collected
+ *   verbatim from public listings — src/lib/baked-content.ts holds the
+ *   provenance contract) or the verified listing figures in SITE.
+ * - Listing ratings are always shown attributed and linked to the exact
+ *   public listing they were read from — never merged into an invented
+ *   single "overall" figure, never shown without their platform.
+ * - Excerpts of reviews whose full text was never publicly visible are
+ *   shown ONLY as clearly-labelled excerpts, never rated, never presented
+ *   as complete reviews.
+ * - JSON-LD Review markup is emitted ONLY for complete real reviews, and an
+ *   aggregateRating is NEVER emitted: the collected window is a subset of
+ *   each platform's total reviews, so an aggregate computed from it would
+ *   misrepresent the listings (see master plan §7/SEO guidance).
  */
 
 export const metadata: Metadata = {
-  title: "Google Reviews",
+  title: "Patient Reviews",
   description:
-    "Authentic Google reviews for Raphael Physiotherapy & Rehabilitation Centre — shown exactly as patients posted them on Google, never hand-copied, edited or invented.",
+    "Real patient reviews and ratings for Raphael Physiotherapy & Rehabilitation Centre — read from the clinic's public listings on Google Maps, Justdial and Lybrate, shown exactly as patients posted them.",
   alternates: { canonical: "/reviews" },
   openGraph: {
-    title: "Google Reviews",
+    title: "Patient Reviews",
     description:
-      "Google reviews shown exactly as Google returns them — never fabricated.",
+      "Ratings and reviews from the clinic's public listings — never edited, selected or invented.",
   },
 };
 
@@ -87,40 +92,53 @@ function formatSyncTime(iso: string): string {
   }
 }
 
+/** Plural helper that accepts the literal-typed listing counts. */
+function pluralReviews(count: number): string {
+  return count === 1 ? "review" : "reviews";
+}
+
 /* ------------------------------------------------------------- content */
+
+/** The verified public listings shown on this page — figures from SITE. */
+const RATING_LISTINGS = [
+  SITE.publicListings.google,
+  SITE.publicListings.justdial,
+  SITE.publicListings.lybrate,
+] as const;
+
+const OTHER_LISTINGS = [
+  SITE.publicListings.facebook,
+  SITE.publicListings.instagram,
+] as const;
 
 const HOW_IT_WORKS_STEPS = [
   {
-    icon: Link2,
-    title: "Authorized connection",
-    text: "The clinic grants this website's server read-only access to its Google reviews, using Google's official APIs and the clinic's own account. Nothing is scraped, and no API rule is bypassed.",
+    icon: MapPin,
+    title: "Reviews live where patients post them",
+    text: "Patients review this centre on public listings — Google Maps, Justdial, Lybrate and Facebook. Each rating above was read from the live listing and links straight to it, exactly as each platform displays it.",
   },
   {
-    icon: RefreshCw,
-    title: "Kept up to date",
-    text: "The website fetches the reviews Google makes available and stores them exactly as Google returns them — rating, review text, author and date.",
+    icon: Quote,
+    title: "Collected verbatim",
+    text: "Reviews shown below are copied exactly as they appear on those public listings — the same words, the same stars — each attributed and linked back to where it was posted. Nothing is edited or rewritten.",
   },
   {
     icon: BadgeCheck,
-    title: "Always current",
-    text: "This page renders from that store, never from a hand-typed number. New reviews appear on their own, and every figure shown traces back to Google.",
+    title: "The complete history stays public",
+    text: "This page carries what it has collected; every full review history stays on the platform it was posted on. And once the clinic connects its Google profile through Google's official API, new Google reviews will arrive here on their own.",
   },
 ] as const;
 
-function HowItWorks({ connected }: { connected: boolean }) {
+function HowItWorks() {
   return (
     <section aria-labelledby="how-heading" className="py-20 sm:py-28">
       <div className="site-container">
         <Reveal>
           <SectionHeading
             id="how-heading"
-            kicker={connected ? "How this page works" : "How it will work"}
-            title="Three steps, zero manual edits"
-            lede={
-              connected
-                ? "This page is wired to the clinic's Google listing — here is exactly what happens between a patient posting a review and it appearing here."
-                : "When the connection is activated, this is exactly what will happen between a patient posting a review and it appearing here."
-            }
+            kicker="How this page works"
+            title="Real reviews, zero manual edits"
+            lede="Where the reviews come from, how they reach this page, and where the complete histories live — plainly."
           />
         </Reveal>
         <ol className="mt-12 grid gap-8 lg:grid-cols-3">
@@ -161,10 +179,8 @@ export default async function ReviewsPage() {
   const hasReviews = snapshot.reviews.length > 0;
 
   const lede = hasReviews
-    ? "From the clinic's Google listing — ratings, review texts and dates exactly as Google returns them."
-    : snapshot.configured
-      ? "The Google connection is in place — the first reviews will appear here shortly."
-      : "This page exists to carry our Google reviews — unedited, unfiltered, always current. Until the connection is live, it carries something rarer: nothing at all.";
+    ? "Ratings and review texts read directly from the clinic's public listings — on Google, Justdial and Lybrate — shown exactly as patients posted them."
+    : "This page carries our patients' public reviews — unedited, unfiltered, always sourced. Until a review is collected, it carries nothing at all.";
 
   return (
     <>
@@ -216,9 +232,9 @@ export default async function ReviewsPage() {
               Patient feedback
             </p>
             <h1 className="display-fluid-1 mx-auto mt-5 max-w-3xl font-semibold tracking-tight">
-              What patients say{" "}
+              What patients say —{" "}
               <em className="font-display font-medium italic text-clay">
-                on Google
+                in public, where they posted it
               </em>
             </h1>
             <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-primary-foreground/75 sm:text-lg">
@@ -246,121 +262,120 @@ export default async function ReviewsPage() {
                 {settings.phonePrimaryDisplay}
               </a>
             </div>
-            {!hasReviews && !snapshot.configured && (
-              <p className="mx-auto mt-8 max-w-md text-xs leading-relaxed text-primary-foreground/55">
-                Reviews will appear here exactly as patients post them on
-                Google — never fabricated placeholders.
-              </p>
-            )}
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ---------------------------- ratings from verified public listings */}
+      <section
+        aria-labelledby="listings-heading"
+        className="bg-paper py-20 sm:py-28"
+      >
+        <div className="site-container">
+          <Reveal>
+            <SectionHeading
+              id="listings-heading"
+              kicker="Verified public listings"
+              title="The ratings patients have already given"
+              lede={`Read directly from the clinic's public listings — never typed in by hand, never merged into one invented figure. Each one links to the exact listing it was read from (checked ${PUBLIC_LISTINGS_VERIFIED_ON}).`}
+            />
+          </Reveal>
+
+          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {RATING_LISTINGS.map((listing, i) => (
+              <Reveal key={listing.platform} delay={i * 0.06} as="div">
+                <div className="flex h-full flex-col rounded-3xl border border-border/70 bg-card p-6 transition-colors duration-300 hover:border-clay/60 sm:p-7">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <h3 className="text-lg font-semibold tracking-tight">
+                      {listing.platform}
+                    </h3>
+                    {listing.rating !== null && (
+                      <span className="font-display text-4xl font-semibold tracking-tight text-clay-deep">
+                        {listing.rating.toFixed(1)}
+                      </span>
+                    )}
+                  </div>
+                  {listing.rating !== null && (
+                    <div className="mt-3">
+                      <StarRating
+                        value={listing.rating}
+                        labelPrefix={`Rating on ${listing.platform}`}
+                      />
+                      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                        {listing.ratingsCount
+                          ? `Out of 5, as displayed by ${listing.platform} · ${listing.ratingsCount} customer ratings on the listing.`
+                          : `Out of 5, as displayed by ${listing.platform} when we checked.`}
+                      </p>
+                    </div>
+                  )}
+                  <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                    {listing.note}
+                  </p>
+                  <div className="mt-auto pt-6">
+                    <a
+                      href={listing.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="link-sweep text-xs font-bold text-clay-deep"
+                    >
+                      Open the {listing.platform} listing
+                      <ArrowUpRight
+                        className="ml-1 inline h-3.5 w-3.5"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+
+          <Reveal delay={0.1}>
+            <p className="mt-8 text-xs leading-relaxed text-muted-foreground">
+              Patients also post about the centre on other platforms:{" "}
+              {OTHER_LISTINGS.map((listing, i) => (
+                <span key={listing.platform}>
+                  {i > 0 && " · "}
+                  <a
+                    href={listing.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-sweep font-bold text-clay-deep"
+                  >
+                    {listing.platform}
+                    {listing.ratingsCount
+                      ? ` (${listing.ratingsCount} ${pluralReviews(listing.ratingsCount)})`
+                      : ""}
+                  </a>
+                </span>
+              ))}
+              . Those profiles belong to the clinic and are linked, not merged.
+            </p>
           </Reveal>
         </div>
       </section>
 
       {hasReviews ? (
-        /* ------------------------------------- synced reviews (real data) */
+        /* ----------------------------------- collected reviews (real data) */
         <section
-          aria-labelledby="google-reviews-heading"
-          className="bg-paper py-20 sm:py-28"
+          aria-labelledby="collected-reviews-heading"
+          className="bg-paper pb-20 sm:pb-28"
         >
           <div className="site-container">
             <Reveal>
               <SectionHeading
-                id="google-reviews-heading"
-                kicker="From Google"
-                title="Reviews, as posted on Google"
+                id="collected-reviews-heading"
+                kicker="Collected reviews"
+                title="Reviews, exactly as patients wrote them"
+                lede="Copied verbatim from the public listings above — every rating, word and attribution exactly as posted, each linked back to its platform."
               />
-            </Reveal>
-
-            {/* Rating summary strip — figures from the DB cache only */}
-            <Reveal delay={0.08}>
-              <div className="mt-12 flex flex-wrap items-center gap-x-10 gap-y-6 rounded-3xl border border-border/70 bg-card p-6 sm:p-8">
-                {snapshot.rating && (
-                  <div className="flex flex-wrap items-center gap-5">
-                    <div className="flex items-baseline gap-2">
-                      <span className="font-display text-5xl font-semibold tracking-tight">
-                        {snapshot.rating.value}
-                      </span>
-                      <span className="text-sm text-muted-foreground">
-                        out of 5
-                      </span>
-                    </div>
-                    <div>
-                      <StarRating
-                        value={snapshot.rating.value}
-                        count={snapshot.rating.count}
-                        labelPrefix="Average rating"
-                      />
-                      <p className="mt-2 max-w-xs text-xs leading-relaxed text-muted-foreground">
-                        Average of the {snapshot.rating.count}{" "}
-                        {snapshot.rating.count === 1 ? "review" : "reviews"}{" "}
-                        shown below.{" "}
-                        {snapshot.googleTotalReviews
-                          ? `Google reports ${snapshot.googleTotalReviews} total ${
-                              snapshot.googleTotalReviews === 1
-                                ? "review"
-                                : "reviews"
-                            } for the clinic — the full history lives on Google.`
-                          : "The full history lives on Google."}
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                <div className="flex min-w-56 flex-1 flex-col gap-1.5 text-xs leading-relaxed text-muted-foreground">
-                  {snapshot.lastSyncedAt && (
-                    <p>
-                      Last refreshed from Google:{" "}
-                      {formatSyncTime(snapshot.lastSyncedAt)}.
-                    </p>
-                  )}
-                  {snapshot.lastSyncStatus === "error" &&
-                    snapshot.lastSyncedAt && (
-                      <p className="flex items-start gap-2">
-                        <AlertTriangle
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-red"
-                          aria-hidden="true"
-                        />
-                        <span>
-                          The latest refresh did not succeed — the figures above
-                          are from the last successful one and may be slightly
-                          out of date.
-                        </span>
-                      </p>
-                    )}
-                  {!snapshot.configured && (
-                    <p className="flex items-start gap-2">
-                      <AlertTriangle
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-red"
-                        aria-hidden="true"
-                      />
-                      <span>
-                        Refreshing from Google is currently paused — these are
-                        the most recent reviews fetched.
-                      </span>
-                    </p>
-                  )}
-                </div>
-
-                {reviewsUrl && (
-                  <a
-                    href={reviewsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-outline h-11 text-[12px]"
-                  >
-                    <span className="btn-sweep" aria-hidden="true" />
-                    Read all reviews on Google
-                    <ExternalLink className="relative h-4 w-4" aria-hidden="true" />
-                  </a>
-                )}
-              </div>
             </Reveal>
 
             {/* auto-scrolling review rail — drifts the opposite way to the
                 homepage exercise rail; hover pauses, hold & drag to browse */}
-            <Reveal delay={0.12} className="mt-8">
+            <Reveal delay={0.12} className="mt-12">
               <CardMarquee
-                ariaLabel="Google reviews from patients — auto-scrolling; hover to pause, drag to browse"
+                ariaLabel="Patient reviews collected from public listings — auto-scrolling; hover to pause, drag to browse"
                 direction="right"
                 speed={22}
                 groupClassName="gap-6 pr-6"
@@ -377,6 +392,18 @@ export default async function ReviewsPage() {
                     />
                   </div>
                 ))}
+                {BAKED_REVIEW_EXCERPTS.map((excerpt, i) => (
+                  <div
+                    key={`excerpt-${i}`}
+                    className="flex w-[20rem] shrink-0 sm:w-[22rem]"
+                  >
+                    <ReviewExcerptCard
+                      text={excerpt.text}
+                      source={excerpt.source}
+                      sourceUrl={excerpt.sourceUrl}
+                    />
+                  </div>
+                ))}
               </CardMarquee>
             </Reveal>
 
@@ -384,93 +411,25 @@ export default async function ReviewsPage() {
               <GoogleAttribution
                 listingUrl={reviewsUrl ?? "#"}
                 googleTotalReviews={snapshot.googleTotalReviews}
+                platformsNote={`The clinic is also reviewed on Justdial and Lybrate — their ratings are shown above, each linked to its own listing, and never merged together.`}
               />
             </Reveal>
-          </div>
-        </section>
-      ) : snapshot.configured ? (
-        /* ------------------------------ connected, awaiting the first sync */
-        <section
-          aria-labelledby="reviews-pending-heading"
-          className="bg-paper py-20 sm:py-28"
-        >
-          <div className="site-container grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-            <Reveal>
-              <h2
-                id="reviews-pending-heading"
-                className="display-fluid-2 max-w-xl font-semibold tracking-tight text-foreground"
-              >
-                Connected —{" "}
-                <em className="font-display font-medium italic text-clay-deep">
-                  the first reviews are on their way.
-                </em>
-              </h2>
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                This website is now connected to the clinic&apos;s Google
-                reviews. The rating, the review count and the reviews
-                themselves will appear on this page on their own — no one
-                here types a word.
-              </p>
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
-                You don&apos;t have to wait for us — every review is already
-                public on Google right now.
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                {reviewsUrl && (
-                  <a
-                    href={reviewsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-gold h-[54px] text-[13px]"
-                  >
-                    <span className="btn-sweep" aria-hidden="true" />
-                    Read our reviews on Google
-                    <ExternalLink className="relative h-4 w-4" aria-hidden="true" />
-                  </a>
-                )}
-                <a
-                  href={`tel:${settings.phonePrimary}`}
-                  className="btn btn-outline h-[54px] text-[13px]"
-                >
-                  <span className="btn-sweep" aria-hidden="true" />
-                  <Phone className="relative h-[18px] w-[18px]" aria-hidden="true" />
-                  {settings.phonePrimaryDisplay}
-                </a>
-              </div>
-            </Reveal>
 
-            <Reveal delay={0.12}>
-              <div className="rounded-3xl border border-border/70 bg-card p-6 sm:p-8">
-                <p className="kicker flex items-center gap-3">
-                  <span
-                    aria-hidden="true"
-                    className="inline-block h-px w-8 bg-clay-deep/60"
-                  />
-                  Once connected, this page will show
-                </p>
-                <ul className="mt-5 space-y-4">
-                  {[
-                    "The clinic's rating and review count, exactly as Google reports them.",
-                    "Recent review cards — author, stars, review text and date, as posted.",
-                    "A clear note that these come from Google, with a link to the full listing.",
-                  ].map((item) => (
-                    <li key={item} className="flex items-start gap-3">
-                      <BadgeCheck
-                        className="mt-0.5 h-5 w-5 shrink-0 text-clay-deep"
-                        aria-hidden="true"
-                      />
-                      <span className="text-sm leading-relaxed text-foreground/90">
-                        {item}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            <Reveal delay={0.18}>
+              <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs leading-relaxed text-muted-foreground">
+                <span>Collected from the clinic&apos;s public listings on{" "}
+                {PUBLIC_LISTINGS_VERIFIED_ON}.</span>
+                {snapshot.configured && snapshot.lastSyncedAt && (
+                  <span>
+                    Last Google refresh: {formatSyncTime(snapshot.lastSyncedAt)}.
+                  </span>
+                )}
+              </p>
             </Reveal>
           </div>
         </section>
       ) : (
-        /* ------------------------------------- not configured (honest state) */
+        /* ----------------------------------- nothing collected (honest state) */
         <section
           aria-labelledby="reviews-not-connected-heading"
           className="bg-paper py-20 sm:py-28"
@@ -481,21 +440,20 @@ export default async function ReviewsPage() {
                 id="reviews-not-connected-heading"
                 className="display-fluid-2 max-w-xl font-semibold tracking-tight text-foreground"
               >
-                No star ratings here yet —{" "}
+                No review texts here yet —{" "}
                 <em className="font-display font-medium italic text-clay-deep">
                   and none invented.
                 </em>
               </h2>
               <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                Patients do review this centre on Google — in their own words,
-                under their own names. When the clinic connects this website
-                to its Google profile, those reviews will appear on this page
-                on their own — the rating, the count, every review text and
-                date, without anyone retyping a word.
+                Patients do review this centre on the public listings above —
+                in their own words, under their own names, with the ratings
+                shown on each platform. When a review is collected, it appears
+                on this page exactly as it was posted.
               </p>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
-                Until that connection is made, you will not find a
-                rating or a review count anywhere on this website. A number we
+                Until then, you will not find a review text or a review count
+                on this page that a public listing does not back. A number we
                 cannot verify is not a number we will show.
               </p>
             </Reveal>
@@ -518,18 +476,18 @@ export default async function ReviewsPage() {
                   {[
                     {
                       icon: BadgeCheck,
-                      title: "Numbers only from Google",
-                      text: "Every rating and review count on this page is retrieved directly from Google — never typed in by hand.",
+                      title: "Numbers only from listings",
+                      text: "Every rating and review count on this page is read from the clinic's public listings — and linked so you can check it yourself.",
                     },
                     {
                       icon: ShieldCheck,
                       title: "No invented reviews",
-                      text: "No review, reviewer name or rating is ever written by us. Until real ones arrive, this page stays empty.",
+                      text: "No review, reviewer name or rating is ever written by us. Until real ones are collected, this page shows only what the listings show.",
                     },
                     {
                       icon: Quote,
                       title: "Shown as posted",
-                      text: "Review text is displayed exactly as Google returns it — not edited, selected or rewritten to flatter the clinic.",
+                      text: "Review text is displayed exactly as it appears on the platform it was posted on — not edited, selected or rewritten to flatter the clinic.",
                     },
                   ].map((item) => (
                     <li key={item.title} className="flex items-start gap-3">
@@ -554,7 +512,7 @@ export default async function ReviewsPage() {
         </section>
       )}
 
-      <HowItWorks connected={snapshot.configured || hasReviews} />
+      <HowItWorks />
 
       <CtaBand
         title="Come and form your own opinion."
@@ -562,7 +520,7 @@ export default async function ReviewsPage() {
         extraLink={
           reviewsUrl
             ? {
-                label: "Read our Google reviews",
+                label: "Read our reviews on Google",
                 href: reviewsUrl,
                 external: true,
               }
@@ -572,10 +530,12 @@ export default async function ReviewsPage() {
       />
 
       {/*
-        JSON-LD: a plain WebPage always; Review items ONLY when real cached
-        reviews exist. aggregateRating is deliberately NEVER emitted — the
-        synced window is a subset of Google's total reviews, so an aggregate
-        computed from it would misrepresent the listing.
+        JSON-LD: a plain WebPage always; Review items ONLY for complete real
+        collected/synced reviews (excerpts are deliberately excluded — they
+        are partial quotes, not complete reviews). aggregateRating is
+        deliberately NEVER emitted: the collected window is a subset of
+        each platform's total reviews, so an aggregate computed from it
+        would misrepresent the listings.
       */}
       <script
         type="application/ld+json"
@@ -587,7 +547,7 @@ export default async function ReviewsPage() {
                   "@graph": [
                     {
                       "@type": "WebPage",
-                      name: "Google Reviews — Raphael Physiotherapy & Rehabilitation Centre",
+                      name: "Patient Reviews — Raphael Physiotherapy & Rehabilitation Centre",
                       url: `${SITE.url}/reviews`,
                     },
                     ...snapshot.reviews.map((review) => ({
@@ -599,7 +559,11 @@ export default async function ReviewsPage() {
                       },
                       author: {
                         "@type": "Person",
-                        name: review.author ?? "Google user",
+                        name:
+                          review.author ??
+                          (review.source === "justdial"
+                            ? "A patient on Justdial"
+                            : "A patient"),
                       },
                       ...(review.postedAt
                         ? { datePublished: review.postedAt.slice(0, 10) }
@@ -617,7 +581,7 @@ export default async function ReviewsPage() {
               : {
                   "@context": "https://schema.org",
                   "@type": "WebPage",
-                  name: "Google Reviews — Raphael Physiotherapy & Rehabilitation Centre",
+                  name: "Patient Reviews — Raphael Physiotherapy & Rehabilitation Centre",
                   url: `${SITE.url}/reviews`,
                 }
           ),

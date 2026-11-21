@@ -23,7 +23,7 @@ import { SITE } from "@/lib/site";
 export const metadata: Metadata = {
   title: "About the Centre",
   description:
-    "About Raphael Physiotherapy & Rehabilitation Centre — an in-patient & day care rehabilitation centre on Jampet Road, Rajamahendravaram. Our approach, our formats, and what to expect on a first visit.",
+    "About Raphael Physiotherapy & Rehabilitation Centre — an integrated & advanced physiotherapy centre on Jampet Road, Rajamahendravaram. Assessment-led outpatient care, advanced therapeutic techniques, and dedicated in-patient & day care programmes.",
   alternates: { canonical: "/about" },
 };
 
@@ -40,33 +40,39 @@ const APPROACH_STEPS = [
   {
     number: "01",
     icon: ClipboardList,
-    title: "Assessment",
-    text: "A conversation and a physical examination — your history, the problem, and what you want to get back to: work, walking, playing with the grandchildren.",
+    title: "Listening and understanding your history",
+    text: "We begin by listening to your concerns and understanding how the pain, injury or movement difficulty started — your daily routine, occupation, physical activities, lifestyle, previous injuries and relevant medical history.",
   },
   {
     number: "02",
     icon: ListChecks,
-    title: "A structured plan",
-    text: "Findings become a plan — what treatment and exercises, how often, and how progress will be tracked. You should always know what you're doing and why.",
+    title: "Comprehensive physical assessment",
+    text: "A detailed physiotherapy assessment based on your symptoms and history — movement, posture, mobility, strength, functional limitations — brought together to identify likely causes, contributing factors and triggers.",
   },
   {
     number: "03",
     icon: Footprints,
-    title: "Guided progression",
-    text: "Sessions at the centre with the plan adjusted as you improve — pushing a little further when it's safe, easing back when it's needed.",
+    title: "Designing your personalised treatment plan",
+    text: "A treatment strategy built for you: your age, health history, physical condition, assessment findings, needs and recovery goals. Treatment may combine conventional physiotherapy with advanced approaches — manual therapy, dry needling, cupping, FDM, chiropractic and targeted exercise. We do not use the same routine for every patient.",
   },
   {
     number: "04",
+    icon: BedDouble,
+    title: "Treatment, monitoring and progress review",
+    text: "As treatment progresses, we regularly assess how you are responding — pain, movement, strength, function and everyday activities — and adapt the approach to your progress and changing needs.",
+  },
+  {
+    number: "05",
     icon: HomeIcon,
-    title: "Home guidance",
-    text: "Family and caregivers learn the exercises and precautions, so recovery continues between visits — and after discharge.",
+    title: "Recovery, follow-up and long-term well-being",
+    text: "Beyond symptom relief: addressing the factors that contributed to the problem, follow-up guidance, rehabilitation advice and preventive strategies that help your progress hold — so recurring problems are less likely.",
   },
 ] as const;
 
 const FIRST_VISIT_STEPS = [
   {
-    title: "You arrive and check in",
-    text: "The centre is on the ground floor, beside Sunstar Hospital on Jampet Road — no stairs to climb, and seating while you wait.",
+    title: "You walk in — no referral needed",
+    text: "The centre is on the ground floor (with lift access to the first floor), beside Sunstar Hospital on Jampet Road — seating while you wait, and consultation hours Monday–Saturday, 9 AM–8 PM.",
   },
   {
     title: "We talk first",
@@ -74,11 +80,11 @@ const FIRST_VISIT_STEPS = [
   },
   {
     title: "Then we examine",
-    text: "Movement, strength, and what eases or aggravates the problem — the clinical part of understanding what's going on.",
+    text: "A comprehensive physiotherapy assessment — movement, strength, posture and what eases or aggravates the problem — the clinical part of understanding what's going on.",
   },
   {
     title: "We discuss the plan",
-    text: "What treatment is likely to help, how often you'd come, and how progress is tracked. Questions are part of this — ask them all.",
+    text: "What treatment is likely to help, how often you'd come, and how progress will be tracked. Treatment may begin during the first appointment or from the next session, depending on your preference and the plan. Questions are part of this — ask them all.",
   },
   {
     title: "You leave with next steps",
@@ -108,7 +114,7 @@ export default async function AboutPage() {
       <PageHeader
         kicker="About us"
         title="A centre, not just a clinic"
-        lede={`${SITE.name} is an in-patient and day care rehabilitation centre on Jampet Road, Rajamahendravaram — beside Sunstar Hospital. Here is what that means in practice.`}
+        lede={`${SITE.name} is an integrated & advanced physiotherapy centre on Jampet Road, Rajamahendravaram — beside Sunstar Hospital. Assessment-led outpatient care comes first; in-patient and day care rehabilitation run as dedicated programmes under the same roof.`}
       />
 
       {/* ------------------------------------------------ What the centre is */}
@@ -119,31 +125,49 @@ export default async function AboutPage() {
               <SectionHeading
                 id="centre-heading"
                 kicker="The centre"
-                title="Rehabilitation with room to recover"
+                title="Integrated & advanced, from assessment to rehabilitation"
               />
               <div className="prose-editorial mt-6 max-w-xl">
                 <p>
-                  The centre offers physiotherapy assessment and structured
-                  rehabilitation programmes in the heart of Rajamahendravaram —
-                  consultation and treatment, alongside programmes that run for
-                  days or weeks rather than a single visit.
+                  The centre is an integrated physiotherapy practice: a
+                  multi-level clinic with dedicated physiotherapy and
+                  rehabilitation areas, lift and wheelchair access, on Jampet
+                  Road in the heart of Rajamahendravaram.
                 </p>
                 <p>
-                  We are set up for two formats of care, because recovery doesn&apos;t
-                  always fit into an hourly appointment. Between them, most people
-                  recovering after surgery, injury, or a stroke can be supported
-                  close to home, with their family involved.
+                  Most people come to us as outpatients — walking in with back,
+                  neck, joint, muscle or nerve pain, a sports injury, or
+                  stiffness after a fracture. Care starts with a comprehensive
+                  assessment that looks for the root cause, and builds into a
+                  personalised treatment plan using both conventional
+                  physiotherapy and advanced therapeutic techniques.
                 </p>
                 <p>
-                  Whether we&apos;re the right place for a specific situation is
-                  honestly best discussed directly — call the centre and the team
-                  will tell you plainly.
+                  For recovery that needs more than clinic visits, the same
+                  team runs dedicated in-patient and day care rehabilitation
+                  programmes. Which format fits is honestly best discussed
+                  directly — call the centre and the team will tell you
+                  plainly.
                 </p>
               </div>
             </Reveal>
 
             <div className="mt-8 grid gap-5 sm:grid-cols-2">
               <Reveal delay={0.08}>
+                <div className="h-full rounded-3xl border border-border/70 bg-card p-5 sm:p-6">
+                  <h3 className="flex items-center gap-2.5 text-lg font-semibold">
+                    <CalendarCheck className="h-5 w-5 text-clay-deep" aria-hidden="true" />
+                    Outpatient consultations
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    Walk in Monday–Saturday, 9 AM–8 PM — no referral needed. A
+                    first visit is a consultation and comprehensive
+                    physiotherapy assessment; treatment may begin the same day
+                    or from the next session. Initial consultation ₹300.
+                  </p>
+                </div>
+              </Reveal>
+              <Reveal delay={0.16}>
                 <div className="h-full rounded-3xl border border-border/70 bg-card p-5 sm:p-6">
                   <h3 className="flex items-center gap-2.5 text-lg font-semibold">
                     <BedDouble className="h-5 w-5 text-clay-deep" aria-hidden="true" />
@@ -157,8 +181,8 @@ export default async function AboutPage() {
                   </p>
                 </div>
               </Reveal>
-              <Reveal delay={0.16}>
-                <div className="h-full rounded-3xl border border-border/70 bg-card p-5 sm:p-6">
+              <Reveal delay={0.24}>
+                <div className="h-full rounded-3xl border border-border/70 bg-card p-5 sm:p-6 sm:col-span-2">
                   <h3 className="flex items-center gap-2.5 text-lg font-semibold">
                     <Sun className="h-5 w-5 text-clay-deep" aria-hidden="true" />
                     Day care programmes
@@ -166,7 +190,8 @@ export default async function AboutPage() {
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                     For people who are stable at home but need regular, intensive
                     input — attend scheduled sessions through the day, return home
-                    in the evening.
+                    in the evening. Which format fits is a clinical decision,
+                    made with the patient and family.
                   </p>
                 </div>
               </Reveal>
@@ -264,6 +289,24 @@ export default async function AboutPage() {
               </footer>
             </blockquote>
           </Reveal>
+          <Reveal delay={0.18}>
+            <div className="mx-auto max-w-2xl rounded-2xl border border-primary-foreground/15 bg-primary-foreground/[0.04] px-5 py-4 text-left sm:px-7">
+              <p className="text-sm leading-relaxed text-primary-foreground/75">
+                <span className="font-semibold text-clay">{SITE.healingPhrase}</span>
+                {" "}— the words printed on our clinic boards.
+              </p>
+              <p className="mt-3 text-xs leading-relaxed text-primary-foreground/60">
+                &ldquo;Physiotherapists assess, plan and implement
+                rehabilitative programs that improve or restore human motor
+                functions, maximize movement ability, relieve pain syndromes,
+                and treat or prevent physical challenges associated with
+                injuries, diseases and other impairments.&rdquo; —{" "}
+                <abbr title="World Health Organization" className="no-underline">
+                  WHO
+                </abbr>
+              </p>
+            </div>
+          </Reveal>
         </div>
       </section>
 
@@ -275,8 +318,8 @@ export default async function AboutPage() {
               <SectionHeading
                 id="approach-heading"
                 kicker="Our approach"
-                title="Assessment first, then a plan you can follow"
-                lede="The typical arc of a programme here. The details are always set by your therapist, for your condition."
+                title="Listen, assess, understand, treat — and follow through"
+                lede="The clinic's own five-step approach — how every treatment journey here runs. The details are always set by your therapist, for your condition."
               />
               <figure className="group mt-8 overflow-hidden rounded-3xl border border-border/70">
                 <Image
@@ -332,7 +375,7 @@ export default async function AboutPage() {
                 id="first-visit-heading"
                 kicker="First visit"
                 title="What a first visit typically looks like"
-                lede="A plain walkthrough of a usual first appointment — every case is different, so yours may vary."
+                lede="A first visit begins with a consultation and comprehensive physiotherapy assessment — the initial consultation is ₹300. Every case is different, so yours may vary."
               />
               <Card className="mt-8 rounded-3xl">
                 <CardHeader>
@@ -481,17 +524,27 @@ export default async function AboutPage() {
                   {
                     href: "/services",
                     title: "All services",
-                    text: "Orthopaedic, sports, neurological, and in-patient & day care rehabilitation — what each service covers.",
+                    text: "Outpatient care, advanced therapeutic techniques, sports, neurological, women's & men's pelvic health, and in-patient & day care — what each service covers.",
                   },
                   {
                     href: "/team",
                     title: "Meet the team",
-                    text: "The therapists behind the programmes — profiles publish as the clinic confirms them.",
+                    text: "The physiotherapists behind the programmes — Dr. V. Bharat, Dr. D. Roja Vandana and Dr. G. Sunil Kumar.",
                   },
                   {
                     href: "/exercises",
                     title: "Exercise library",
                     text: "Therapist-reviewed educational exercises with clear steps and precautions to share with family.",
+                  },
+                  {
+                    href: "/patient-education",
+                    title: "Understanding pain & healing",
+                    text: "A short patient-education article — the role of your body and mind in recovery.",
+                  },
+                  {
+                    href: "/hyderabad",
+                    title: "Hyderabad & outreach",
+                    text: "Consultations in Hyderabad every second weekend, Palakollu on second & fourth Tuesdays, and the Seethanagaram branch.",
                   },
                 ].map((link) => (
                   <li key={link.href}>

@@ -20,6 +20,7 @@ import {
 import { LogoEmblem } from "@/components/site/logo";
 import { Magnetic } from "@/components/site/magnetic";
 import { RotatingBadge } from "@/components/site/rotating-badge";
+import { SITE } from "@/lib/site";
 
 /* ------------------------------------------------------------------ *
  * HERO — "The first step", editorial cover treatment.
@@ -142,7 +143,7 @@ export function Hero({ phoneDisplay, phoneHref, hoursLine }: HeroProps) {
               transition={{ duration: 0.7, delay: 0.2, ease: EASE_OUT }}
               style={{ transformOrigin: "left" }}
             />
-            Rajamahendravaram · In-Patient &amp; Day Care
+            Rajamahendravaram · Integrated &amp; Advanced Physiotherapy
           </motion.p>
 
           <h1
@@ -179,7 +180,7 @@ export function Hero({ phoneDisplay, phoneHref, hoursLine }: HeroProps) {
               &ldquo;
             </span>
             <p className="font-display text-base italic text-muted-foreground sm:text-lg">
-              Mission To Make Man Moving.
+              {SITE.motto}.
               <span className="sr-only">
                 {" "}
                 — the motto written inside our clinic emblem.
@@ -191,11 +192,13 @@ export function Hero({ phoneDisplay, phoneHref, hoursLine }: HeroProps) {
             className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground"
             {...fadeUp(0.78)}
           >
-            Physiotherapy assessment, structured recovery programmes, and
-            in-patient &amp; day care rehabilitation on Jampet Road.
+            Comprehensive assessment-led, personalised physiotherapy — walk in
+            without a referral — with dedicated in-patient &amp; day care
+            rehabilitation on Jampet Road.
           </motion.p>
 
-          {/* CTAs */}
+          {/* CTAs — the clinic's specified pairing: primary “Book an
+              Assessment”, secondary “Call Us” */}
           <motion.div
             className="mt-7 flex flex-wrap items-center gap-3 sm:flex-nowrap sm:gap-4"
             {...fadeUp(0.9)}
@@ -203,11 +206,11 @@ export function Hero({ phoneDisplay, phoneHref, hoursLine }: HeroProps) {
             <Magnetic strength={0.25} className="inline-block">
               <Link
                 href="/book"
-                className="btn btn-gold h-[52px] text-[13px] sm:h-[56px] sm:text-sm"
+                className="btn btn-red h-[52px] text-[13px] sm:h-[56px] sm:text-sm"
               >
                 <span className="btn-sweep" aria-hidden="true" />
                 <CalendarCheck className="relative h-[18px] w-[18px]" aria-hidden="true" />
-                Book an appointment
+                Book an Assessment
                 <ArrowRight
                   className="relative h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
                   aria-hidden="true"
@@ -215,16 +218,22 @@ export function Hero({ phoneDisplay, phoneHref, hoursLine }: HeroProps) {
               </Link>
             </Magnetic>
             <Magnetic strength={0.18} className="inline-block">
-              <Link
-                href="/services"
+              <a
+                href={phoneHref}
                 className="btn btn-outline h-[52px] text-[13px] sm:h-[56px] sm:text-sm"
               >
                 <span className="btn-sweep" aria-hidden="true" />
-                Explore our services
-                <ArrowRight className="relative h-4 w-4" aria-hidden="true" />
-              </Link>
+                <Phone className="relative h-[18px] w-[18px]" aria-hidden="true" />
+                Call Us
+              </a>
             </Magnetic>
           </motion.div>
+          <motion.p
+            className="mt-3 text-xs text-muted-foreground"
+            {...fadeUp(1)}
+          >
+            Walk-ins welcome · No referral needed · Initial consultation {"₹"}300
+          </motion.p>
         </div>
 
         {/* right column — editorial portrait composition */}
@@ -289,10 +298,10 @@ export function Hero({ phoneDisplay, phoneHref, hoursLine }: HeroProps) {
                 </span>
                 <div className="leading-tight">
                   <p className="text-sm font-bold text-foreground">
-                    In-patient &amp; day care
+                    Assessment-led care
                   </p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    A centre, not just a clinic
+                    Walk-ins welcome · No referral needed
                   </p>
                 </div>
               </div>
@@ -329,7 +338,7 @@ export function Hero({ phoneDisplay, phoneHref, hoursLine }: HeroProps) {
                 Where
               </p>
               <p className="mt-0.5 text-sm font-medium leading-snug">
-                Beside Sunstar Hospital, Jampet Road
+                Beside Sunstar Hospital, Jampet Road — lift &amp; wheelchair access
               </p>
             </div>
           </div>
@@ -365,7 +374,7 @@ export function Hero({ phoneDisplay, phoneHref, hoursLine }: HeroProps) {
             </span>
             <span className="relative h-10 w-px overflow-hidden bg-border">
               <motion.span
-                className="absolute inset-x-0 top-0 h-4 bg-clay-deep"
+                className="absolute inset-x-0 top-0 h-4 bg-brand-red"
                 animate={reduce ? undefined : { y: [-16, 40] }}
                 transition={
                   reduce
@@ -374,7 +383,7 @@ export function Hero({ phoneDisplay, phoneHref, hoursLine }: HeroProps) {
                 }
               />
             </span>
-            <ArrowDown className="h-3.5 w-3.5 text-clay-deep" />
+            <ArrowDown className="h-3.5 w-3.5 text-brand-red" />
           </div>
         </div>
       </motion.div>

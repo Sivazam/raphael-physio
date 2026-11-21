@@ -7,14 +7,18 @@ import {
   ArrowUpRight,
   BedDouble,
   Bone,
+  BookOpen,
   CalendarCheck,
   Dumbbell,
   Footprints,
+  GraduationCap,
+  HandHeart,
   HeartPulse,
   MapPin,
   MoveVertical,
   PersonStanding,
   Phone,
+  Search,
   Sun,
   Clock,
 } from "lucide-react";
@@ -25,22 +29,32 @@ import { MarqueeBand } from "@/components/site/marquee";
 import { CardMarquee } from "@/components/site/card-marquee";
 import { ServicesIndex } from "@/components/site/services-index";
 import { Pathway } from "@/components/site/pathway";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { getOperatingHours, getSettings } from "@/lib/settings";
 import {
   getPublishedExercises,
   getPublishedServices,
+  getPublishedTherapists,
 } from "@/lib/catalog";
 import { DAY_NAMES_SHORT, formatTime12h } from "@/lib/content";
 import {
   getReviewSnapshot,
   maybeSyncIfStale,
+  reviewAuthorFallback,
+  reviewSourceLabel,
 } from "@/lib/google-reviews";
 import { StarRating } from "./reviews/_components/review-parts";
-import { SITE } from "@/lib/site";
+import { BAKED_REVIEW_EXCERPTS } from "@/lib/baked-content";
+import { PUBLIC_LISTINGS_VERIFIED_ON, SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: {
-    absolute: `${SITE.name} — In-Patient & Day Care, Rajamahendravaram`,
+    absolute: `${SITE.name} — Integrated & Advanced Physiotherapy Centre, Rajamahendravaram`,
   },
   description: SITE.description,
   alternates: { canonical: "/" },
@@ -56,14 +70,21 @@ const CATEGORY_ICONS: Record<string, typeof Activity> = {
 };
 
 async function getHomeData() {
-  const [services, allExercises, reviewSnap] = await Promise.all([
+  const [services, allExercises, reviewSnap, therapists] = await Promise.all([
     getPublishedServices(),
     getPublishedExercises(),
     getReviewSnapshot(),
+    getPublishedTherapists(),
   ]);
   // Featured rail (same filter/order the direct DB query used).
   const exercises = allExercises.filter((e) => e.featured).slice(0, 6);
-  return { services, exercises, exerciseCount: allExercises.length, reviewSnap };
+  return {
+    services,
+    exercises,
+    exerciseCount: allExercises.length,
+    reviewSnap,
+    therapistCount: therapists.length,
+  };
 }
 
 const DAY_FMT = new Intl.DateTimeFormat("en-IN", {
@@ -82,8 +103,11 @@ function formatDay(iso: string): string {
 }
 
 export default async function HomePage() {
-  const [settings, hours, { services, exercises, exerciseCount, reviewSnap }] =
-    await Promise.all([getSettings(), getOperatingHours(), getHomeData()]);
+  const [
+    settings,
+    hours,
+    { services, exercises, exerciseCount, reviewSnap, therapistCount },
+  ] = await Promise.all([getSettings(), getOperatingHours(), getHomeData()]);
 
   // Keep the Google review cache warm when that integration is configured.
   // Never awaited — the page renders from the cache either way.
@@ -101,15 +125,17 @@ export default async function HomePage() {
           .join(" & ")}`
       : "Call for current hours";
 
-  const indexServices = services.map((s) => ({
-    id: s.id,
-    slug: s.slug,
-    name: s.name,
-    tagline: s.tagline,
-    summary: s.summary,
-    imageUrl: s.imageUrl,
-    categoryName: s.category?.name ?? null,
-  }));
+  const indexServices = services
+    .filter((s) => s.featured)
+    .map((s) => ({
+      id: s.id,
+      slug: s.slug,
+      name: s.name,
+      tagline: s.tagline,
+      summary: s.summary,
+      imageUrl: s.imageUrl,
+      categoryName: s.category?.name ?? null,
+    }));
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -149,12 +175,15 @@ export default async function HomePage() {
       {/* -------------------------------------------- 2. Gold marquee band */}
       <MarqueeBand
         items={[
-          "In-patient & day care",
-          "Neurological rehabilitation",
-          "Post-surgical recovery",
+          "Outpatient physiotherapy & personalised care",
+          "Advanced manual therapy",
+          "Dry needling & cupping",
+          "IASTM · FDM · BFRT",
           "Sports injury rehabilitation",
-          "Orthopaedic physiotherapy",
-          "Back & neck care",
+          "Neurological rehabilitation",
+          "Women's & men's pelvic health",
+          "Post-surgical & post-fracture recovery",
+          "In-patient & day care",
           "Mission To Make Man Moving",
         ]}
       />
@@ -170,59 +199,64 @@ export default async function HomePage() {
                     aria-hidden="true"
                     className="inline-block h-px w-8 bg-clay-deep/60"
                   />
-                  A centre, not just a clinic
+                  An integrated &amp; advanced centre
                 </p>
                 <h2
                   id="manifesto-heading"
                   className="display-fluid-1 mt-5 font-semibold tracking-tight"
                 >
-                  Rehabilitation with{" "}
+                  Assessment is{" "}
                   <em className="font-display font-medium italic text-clay-deep">
-                    room to recover
+                    half the treatment
                   </em>
                   .
                 </h2>
               </Reveal>
               <Reveal delay={0.12}>
                 <p className="drop-cap mt-8 max-w-2xl text-lg leading-[1.75] text-foreground/85 sm:text-xl">
-                  Raphael Physiotherapy &amp; Rehabilitation Centre exists for
-                  the stretch of recovery that happens between hospital and
-                  home. Some people stay with us; others come for scheduled
-                  sessions through the day and sleep in their own beds. Both
-                  formats share one therapy floor, one standard of care, and a
-                  simple measure of success — people back to their own lives.
+                  Physiotherapy and rehabilitation is more than just the
+                  machines and generic exercises. Every pain is different, and
+                  so is every person. We master in finding the root cause and
+                  then healing from there — a holistic assessment that
+                  identifies the triggers, and treatment designed for your
+                  specific case.
                 </p>
                 <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground">
-                  Which format fits is a clinical decision, made with the
-                  patient and family. Call us to discuss a specific situation.
+                  You can walk in directly after an issue or injury — no prior
+                  specialist consultation or referral is required. And when
+                  recovery needs more than clinic visits, the same team runs
+                  dedicated in-patient and day care programmes under one roof.
                 </p>
               </Reveal>
 
               {/* honest index strip — counts of real, published things */}
               <Reveal delay={0.2}>
-                <dl className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border/70 bg-border/70 sm:grid-cols-4">
+                <dl className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-primary-foreground/15 bg-primary-foreground/15 sm:grid-cols-4">
                   {[
                     {
                       n: String(services.length).padStart(2, "0"),
-                      label: "Care programmes",
+                      label: "Care pro\u00ADgrammes",
                     },
                     {
                       n: String(exerciseCount).padStart(2, "0"),
-                      label: "Guided exercises",
+                      label: "Guided ex\u00ADercises",
                     },
                     {
                       n: String(openDays.length).padStart(2, "0"),
                       label: "Days a week",
                     },
-                    { n: "02", label: "Care formats" },
+                    {
+                      n: String(therapistCount).padStart(2, "0"),
+                      label: "Physio\u00ADthera\u00ADpists",
+                    },
                   ].map((stat) => (
-                    <div key={stat.label} className="bg-card p-5 sm:p-6">
+                    <div key={stat.label} className="bg-ink p-5 text-primary-foreground sm:p-5">
                       <dt className="sr-only">{stat.label}</dt>
                       <dd>
-                        <span className="font-display text-5xl font-semibold tracking-tight text-clay-deep sm:text-6xl">
+                        <span className="font-display text-5xl font-semibold tracking-tight text-clay sm:text-6xl">
                           {stat.n}
                         </span>
-                        <span className="mt-2 block text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+                        <span className="mt-2 block text-[10px] font-bold uppercase leading-[1.5] tracking-[0.12em] break-words text-primary-foreground/70 sm:text-[11px]">
                           {stat.label}
                         </span>
                       </dd>
@@ -252,7 +286,7 @@ export default async function HomePage() {
               <Reveal
                 variant="blur"
                 delay={0.15}
-                className="lg:absolute lg:-bottom-14 lg:right-0 lg:w-[56%]"
+                className="lg:absolute lg:-bottom-8 lg:right-0 lg:w-[56%]"
               >
                 <figure className="group overflow-hidden rounded-3xl border border-border/60 shadow-xl shadow-primary/15 lg:rotate-2">
                   <Image
@@ -270,6 +304,68 @@ export default async function HomePage() {
               </Reveal>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* ------------------------------------- 3b. Why choose Raphael (Q06) */}
+      <section aria-labelledby="why-heading" className="py-20 sm:py-28">
+        <div className="site-container">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <Reveal>
+              <SectionHeading
+                id="why-heading"
+                kicker="Why choose Raphael"
+                title="Three things we hold ourselves to"
+                lede="What distinguishes care at this centre from an ordinary physio clinic — in the clinic's own words."
+              />
+            </Reveal>
+          </div>
+          <ul className="mt-12 grid gap-6 md:grid-cols-3">
+            {[
+              {
+                icon: Search,
+                n: "01",
+                title: "Root-cause-focused assessment & treatment",
+                text: "Understanding the problem is an essential part of treating it. Rather than focusing only on where the pain is felt, we look at the bigger picture — your daily activities, lifestyle, movement patterns, medical history, previous injuries and potential triggers — so treatment addresses the problem comprehensively, rather than simply providing temporary relief.",
+              },
+              {
+                icon: HandHeart,
+                n: "02",
+                title: "Personalised care, comprehensive treatments",
+                text: "No two patients are exactly alike, and neither should their treatment be. Raphael combines established physiotherapy methods with a broad range of advanced therapeutic approaches — selected for your condition, age, physical abilities and recovery goals — with the focus on restoring movement, improving function and returning you to everyday activities with confidence.",
+              },
+              {
+                icon: GraduationCap,
+                n: "03",
+                title: "Continuously evolving expertise",
+                text: "Physiotherapy is an evolving healthcare profession. We invest considerable time and resources in professional development and advanced training to keep our clinical approach aligned with current evidence — and follow through with regular progress reviews, appropriate adjustments, follow-up guidance and online consultations that support sustainable recovery.",
+              },
+            ].map((item, i) => (
+              <li key={item.n}>
+                <Reveal delay={i * 0.08} className="h-full">
+                  <article className="flex h-full flex-col rounded-3xl border border-border/70 bg-card p-6 sm:p-8">
+                    <div className="flex items-center justify-between">
+                      <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-clay/35 bg-gold-soft/60 text-clay-deep">
+                        <item.icon className="h-5.5 w-5.5" aria-hidden="true" />
+                      </span>
+                      <span
+                        className="font-display text-3xl font-semibold text-clay-deep/35"
+                        aria-hidden="true"
+                      >
+                        {item.n}
+                      </span>
+                    </div>
+                    <h3 className="mt-5 text-xl font-semibold leading-snug tracking-tight">
+                      {item.title}
+                    </h3>
+                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                      {item.text}
+                    </p>
+                  </article>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -303,8 +399,11 @@ export default async function HomePage() {
 
           <Reveal delay={0.1}>
             <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
-              Programme pages describe each service honestly — suitability is
-              always decided at assessment, never promised in advance.
+              The programmes above are the ones patients ask for most — the
+              full catalogue of {services.length} services, including women's
+              &amp; men's pelvic health, specialist programmes and in-patient
+              &amp; day care, is on the services page. Suitability is always
+              decided at assessment, never promised in advance.
             </p>
           </Reveal>
         </div>
@@ -319,8 +418,8 @@ export default async function HomePage() {
               tone="dark"
               scale="display"
               kicker="How care works"
-              title="Four steps, one direction"
-              lede="Every programme — in-patient or day care — follows the same honest shape. No shortcuts, no surprise stages."
+              title="Five steps, one direction"
+              lede="Every programme — outpatient, day care or in-patient — follows the same honest shape. No shortcuts, no surprise stages."
             />
             <Reveal delay={0.15}>
               <div className="mt-8 flex flex-wrap gap-3">
@@ -362,6 +461,7 @@ export default async function HomePage() {
               {
                 n: "01",
                 icon: BedDouble,
+                tag: "Stay with us",
                 title: "In-patient stays",
                 text: "For people who need daily supported rehabilitation after surgery, stroke, or injury — structured days, monitored progression, and planned discharge home.",
                 img: "/images/photo-treatment-room.jpg",
@@ -372,6 +472,7 @@ export default async function HomePage() {
               {
                 n: "02",
                 icon: Sun,
+                tag: "Come for the day",
                 title: "Day care programmes",
                 text: "For those stable at home but needing regular, intensive input — attend scheduled sessions through the day, return home in the evening.",
                 img: "/images/photo-manual-therapy.jpg",
@@ -394,8 +495,8 @@ export default async function HomePage() {
                       aria-hidden="true"
                       className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent"
                     />
-                    <span className="absolute left-5 top-5 rounded-full bg-white/90 px-3.5 py-1.5 font-sans text-[10px] font-bold uppercase tracking-[0.18em] text-primary backdrop-blur">
-                      Format {card.n}
+                    <span className="absolute left-5 top-5 rounded-full bg-white/90 px-3.5 py-1.5 font-sans text-[10px] font-bold uppercase tracking-[0.18em] text-brand-red backdrop-blur">
+                      {card.tag}
                     </span>
                   </div>
                   <div className="flex flex-1 flex-col p-6 sm:p-8">
@@ -408,7 +509,7 @@ export default async function HomePage() {
                     </p>
                     <Link
                       href={card.href}
-                      className="link-sweep mt-6 inline-flex items-center gap-2 text-sm font-bold text-clay-deep"
+                      className="link-sweep-red mt-6 inline-flex items-center gap-2 text-sm font-bold text-clay-deep transition-colors hover:text-brand-red"
                     >
                       {card.cta}
                       <ArrowUpRight
@@ -421,6 +522,24 @@ export default async function HomePage() {
               </Reveal>
             ))}
           </div>
+
+          {/* honest closing note — fills the band, answers the real question */}
+          <Reveal delay={0.2}>
+            <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-border/70 bg-paper px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+              <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                Both formats begin with the same assessment — suitability for
+                a stay or a day programme is decided by the treating
+                physiotherapist, never promised in advance.
+              </p>
+              <a
+                href={`tel:${settings.phonePrimary}`}
+                className="link-sweep-red inline-flex shrink-0 items-center gap-2 text-sm font-bold text-brand-red"
+              >
+                <Phone className="h-4 w-4" aria-hidden="true" />
+                Ask us which suits you — {settings.phonePrimaryDisplay}
+              </a>
+            </div>
+          </Reveal>
         </div>
       </section>
 
@@ -469,11 +588,11 @@ export default async function HomePage() {
                   className="group flex w-[16.5rem] shrink-0 flex-col rounded-3xl border border-border/70 bg-card p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-clay/60 hover:shadow-xl hover:shadow-primary/10 sm:w-[17.5rem]"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-clay/35 bg-gold-soft/60 text-clay-deep transition-colors duration-300 group-hover:border-clay group-hover:bg-clay group-hover:text-primary">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-clay/35 bg-gold-soft/60 text-clay-deep transition-colors duration-300 group-hover:border-brand-red group-hover:bg-brand-red group-hover:text-white">
                       <Icon className="h-5.5 w-5.5" aria-hidden="true" />
                     </span>
                     <ArrowUpRight
-                      className="h-5 w-5 text-muted-foreground/50 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-clay-deep"
+                      className="h-5 w-5 text-muted-foreground/50 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-red"
                       aria-hidden="true"
                     />
                   </div>
@@ -502,6 +621,96 @@ export default async function HomePage() {
               therapist for your condition.
             </p>
           </Reveal>
+          <Reveal delay={0.25}>
+            <Link
+              href="/patient-education"
+              className="group mt-5 flex items-center gap-4 rounded-2xl border border-clay/40 bg-gold-soft/40 px-5 py-4 transition-all duration-300 hover:border-clay hover:bg-gold-soft/70"
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-ink text-clay transition-colors duration-300 group-hover:bg-brand-red group-hover:text-white">
+                <BookOpen className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-bold text-foreground group-hover:text-primary">
+                  Understanding Pain &amp; Healing: The Role of Your Body and
+                  Mind
+                </span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
+                  A short patient-education article from the clinic — why pain
+                  is more than physical, and how your body and mindset take
+                  part in recovery.
+                </span>
+              </span>
+              <ArrowUpRight
+                className="ml-auto h-5 w-5 shrink-0 text-clay-deep transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-red"
+                aria-hidden="true"
+              />
+            </Link>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ---------------------------------------------- 7b. Patient FAQs */}
+      <section aria-labelledby="faq-heading" className="bg-paper py-20 sm:py-28">
+        <div className="site-container grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+          <div className="lg:sticky lg:top-32 lg:self-start">
+            <Reveal>
+              <SectionHeading
+                id="faq-heading"
+                kicker="Patient questions"
+                title="The five things patients ask us most"
+                lede="Straight, patient-friendly answers — reviewed by the clinic's treating physiotherapists."
+              />
+              <p className="mt-6 text-sm leading-relaxed text-muted-foreground">
+                Something else on your mind? Call the centre —{" "}
+                <a
+                  href={`tel:${settings.phonePrimary}`}
+                  className="link-sweep font-bold text-clay-deep"
+                >
+                  {settings.phonePrimaryDisplay}
+                </a>{" "}
+                — or walk in during clinic hours; no referral needed.
+              </p>
+            </Reveal>
+          </div>
+          <Reveal delay={0.1}>
+            <Accordion type="single" collapsible className="rounded-3xl border border-border/70 bg-card px-5 sm:px-7">
+              {[
+                {
+                  q: "Can pain medication help recovery alongside physiotherapy?",
+                  a: "Pain-relieving medication can help manage discomfort and support everyday activity or participation in rehabilitation. Physiotherapy takes a wider approach by examining contributing factors and working to restore movement, strength and function through personalised treatment. Patients should use medicines as advised by their treating healthcare professional.",
+                },
+                {
+                  q: "Can physiotherapy help disc bulges, sciatica and radiating pain?",
+                  a: "Yes. Many people with disc-related symptoms, sciatica and radiating pain improve with a carefully selected physiotherapy and rehabilitation programme. We assess the history, movement, symptoms and nerve-related findings before designing treatment. We have helped patients regain function and return to their routines, including people who were exploring surgical options. If an examination indicates a need for medical investigation, we guide the patient accordingly.",
+                },
+                {
+                  q: "What kinds of conditions does Raphael treat?",
+                  a: "Raphael cares for muscle, joint, spine, nerve and movement-related concerns, including acute injuries, sprains, strains, joint pain, disc-related symptoms, TMJ problems, sports injuries and rehabilitation after fractures or surgery. We also offer neurological, paediatric, geriatric, women's health, pelvic-floor, cardiopulmonary and other specialised rehabilitation programmes.",
+                },
+                {
+                  q: "Can I visit Raphael directly without seeing a specialist first?",
+                  a: "Yes. Patients can walk in for an initial physiotherapy consultation and assessment for pain, injury or movement difficulties. We listen, examine the concern, explain the findings and propose the next step. We coordinate further medical assessment or specialist referral whenever necessary.",
+                },
+                {
+                  q: "Does every patient receive the same exercises or treatment?",
+                  a: "No. We begin by understanding your symptoms, medical and lifestyle history, activities, movement and rehabilitation goals. Treatment is selected for your particular condition and may combine hands-on techniques, modern physiotherapy approaches and supervised exercise. We review progress and adjust the plan as recovery develops.",
+                },
+              ].map((item, i) => (
+                <AccordionItem
+                  key={item.q}
+                  value={`faq-${i}`}
+                  className="border-border/70 last:border-b-0"
+                >
+                  <AccordionTrigger className="text-left text-base font-semibold leading-relaxed hover:text-primary hover:no-underline sm:text-lg">
+                    {item.q}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                    {item.a}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </Reveal>
         </div>
       </section>
 
@@ -511,7 +720,7 @@ export default async function HomePage() {
           <Reveal>
             <p
               aria-hidden="true"
-              className="font-display text-[7rem] leading-[0.4] text-clay/40 sm:text-[9rem]"
+              className="font-display text-[7rem] leading-[0.4] text-brand-red/45 sm:text-[9rem]"
             >
               &ldquo;
             </p>
@@ -522,51 +731,70 @@ export default async function HomePage() {
               id="reviews-heading"
               className="display-fluid-1 mx-auto mt-5 max-w-3xl font-semibold tracking-tight"
             >
-              Our patients review us publicly,{" "}
+              Our patients review us publicly&nbsp;—{" "}
               <em className="font-display font-medium italic text-clay">
-                on Google
+                on Google, Justdial and Lybrate
               </em>
             </h2>
             <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-primary-foreground/75 sm:text-lg">
-              We keep this space honest — the clinic&apos;s Google listing is
-              where real patients share real experiences. Read them where they
-              were written.
+              We keep this space honest. The ratings below were read directly
+              from the clinic&apos;s live public listings (checked{" "}
+              {PUBLIC_LISTINGS_VERIFIED_ON})&nbsp;— click any one to read the
+              reviews where they were written.
             </p>
+          </Reveal>
+
+          {/* verified platform ratings — each links to its own listing */}
+          <Reveal delay={0.08}>
+            <ul className="mt-10 flex flex-wrap items-stretch justify-center gap-3">
+              {[
+                SITE.publicListings.google,
+                SITE.publicListings.justdial,
+                SITE.publicListings.lybrate,
+              ].map((listing) => (
+                <li key={listing.platform}>
+                  <a
+                    href={listing.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-3 rounded-2xl border border-primary-foreground/15 bg-primary-foreground/[0.05] px-5 py-3 transition-colors duration-300 hover:border-clay/50"
+                  >
+                    <span className="font-display text-2xl font-semibold text-clay">
+                      {listing.rating?.toFixed(1)}
+                    </span>
+                    <span className="flex flex-col items-start text-left">
+                      <span className="text-xs font-semibold tracking-tight text-primary-foreground">
+                        on {listing.platform}
+                      </span>
+                      <span className="text-[11px] leading-snug text-primary-foreground/70">
+                        {listing.ratingsCount
+                          ? `${listing.ratingsCount} ratings on the listing`
+                          : "as displayed on the listing"}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </Reveal>
         </div>
 
         {hasReviews && (
           <>
-            {reviewSnap.rating && (
-              <Reveal delay={0.08}>
-                <div className="site-container mt-10 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-                  <StarRating
-                    tone="dark"
-                    value={reviewSnap.rating.value}
-                    count={reviewSnap.rating.count}
-                    labelPrefix="Average rating"
-                  />
-                  <p className="text-sm leading-relaxed text-primary-foreground/75">
-                    Average of the {reviewSnap.rating.count}{" "}
-                    {reviewSnap.rating.count === 1 ? "review" : "reviews"}{" "}
-                    shown below, from the clinic&apos;s Google listing.
-                  </p>
-                </div>
-              </Reveal>
-            )}
-
             {/* auto-scrolling review rail — drifts the opposite way to the
                 exercise rail; hover pauses, hold & drag to browse */}
             <Reveal delay={0.14} className="mt-10">
               <CardMarquee
-                ariaLabel="Google reviews from patients — auto-scrolling; hover to pause, drag to browse"
+                ariaLabel="Patient reviews collected from the clinic's public listings — auto-scrolling; hover to pause, drag to browse"
                 direction="right"
                 speed={24}
                 className="px-5 sm:px-8 lg:px-10 xl:px-[max(2.5rem,calc((100vw-72rem)/2))]"
               >
                 {reviewSnap.reviews.map((review) => {
-                  const author = review.author ?? "Google user";
-                  const initial = author.trim().charAt(0).toUpperCase() || "G";
+                  const author =
+                    review.author ?? reviewAuthorFallback(review.source);
+                  const initial =
+                    author.trim().charAt(0).toUpperCase() || "P";
                   const when =
                     review.relativeTime ??
                     (review.postedAt ? formatDay(review.postedAt) : null);
@@ -587,7 +815,7 @@ export default async function HomePage() {
                             {author}
                           </p>
                           {when && (
-                            <p className="text-xs text-primary-foreground/60">
+                            <p className="text-xs text-primary-foreground/70">
                               {when}
                             </p>
                           )}
@@ -603,9 +831,43 @@ export default async function HomePage() {
                           {review.text}
                         </p>
                       )}
+                      <div className="mt-auto pt-3 text-right">
+                        <a
+                          href={review.sourceUrl ?? settings.mapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="link-sweep text-xs font-bold text-clay"
+                        >
+                          Read on {reviewSourceLabel(review.source)}
+                        </a>
+                      </div>
                     </article>
                   );
                 })}
+                {BAKED_REVIEW_EXCERPTS.map((excerpt, i) => (
+                  <article
+                    key={`excerpt-${i}`}
+                    className="flex w-[19rem] shrink-0 flex-col rounded-2xl border border-dashed border-primary-foreground/20 p-5 sm:w-[20rem]"
+                  >
+                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary-foreground/70">
+                      Excerpt · {reviewSourceLabel(excerpt.source)}
+                    </p>
+                    <p className="mb-3 mt-3 text-sm italic leading-relaxed text-primary-foreground/85">
+                      &ldquo;…{excerpt.text}&hellip;&rdquo;
+                    </p>
+                    <div className="mt-auto pt-3 text-right">
+                      <a
+                        href={excerpt.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="link-sweep text-xs font-bold text-clay"
+                      >
+                        Continue reading on{" "}
+                        {reviewSourceLabel(excerpt.source)}
+                      </a>
+                    </div>
+                  </article>
+                ))}
               </CardMarquee>
             </Reveal>
           </>
@@ -621,7 +883,7 @@ export default async function HomePage() {
                 className="btn btn-gold h-[54px] text-[13px]"
               >
                 <span className="btn-sweep" aria-hidden="true" />
-                Read our Google reviews
+                Read our reviews on Google
                 <ArrowUpRight className="relative h-4 w-4" aria-hidden="true" />
               </a>
               <Link
@@ -632,10 +894,10 @@ export default async function HomePage() {
                 About our reviews page
               </Link>
             </div>
-            <p className="mx-auto mt-8 max-w-md text-xs leading-relaxed text-primary-foreground/55">
+            <p className="mx-auto mt-8 max-w-md text-xs leading-relaxed text-primary-foreground/70">
               {hasReviews
-                ? "Reviews and ratings appear exactly as patients posted them on Google — never edited, selected or invented."
-                : "Reviews from the clinic's Google listing will appear here exactly as patients wrote them — never edited, never invented."}
+                ? "Ratings and reviews are read from the clinic's public listings and shown exactly as patients posted them — never edited, selected or invented."
+                : "Ratings above are read from the clinic's live public listings; review texts will appear here exactly as patients wrote them — never edited, never invented."}
             </p>
           </Reveal>
         </div>
@@ -673,7 +935,7 @@ export default async function HomePage() {
               <div className="flex items-start gap-3">
                 <MapPin className="mt-1 h-5 w-5 shrink-0 text-clay" aria-hidden="true" />
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary-foreground/60">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary-foreground/75">
                     Address
                   </p>
                   <address className="mt-1.5 text-sm font-medium not-italic leading-relaxed text-primary-foreground/90">
@@ -692,13 +954,13 @@ export default async function HomePage() {
               <div className="flex items-start gap-3">
                 <Clock className="mt-1 h-5 w-5 shrink-0 text-clay" aria-hidden="true" />
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary-foreground/60">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary-foreground/75">
                     Hours
                   </p>
                   <p className="mt-1.5 text-sm font-medium leading-relaxed text-primary-foreground/90">
                     {hoursOneLine}
                     <br />
-                    <span className="text-primary-foreground/65">
+                    <span className="text-primary-foreground/80">
                       Sundays closed · holidays may differ
                     </span>
                   </p>
@@ -709,7 +971,7 @@ export default async function HomePage() {
               <div className="flex items-start gap-3">
                 <Phone className="mt-1 h-5 w-5 shrink-0 text-clay" aria-hidden="true" />
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary-foreground/60">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary-foreground/75">
                     Speak to us
                   </p>
                   <a
@@ -722,35 +984,48 @@ export default async function HomePage() {
                         {settings.phoneAlternateDisplay}
                       </span>
                     )}
+                    <span className="mt-1 block text-xs font-normal text-primary-foreground/80">
+                      Walk-ins welcome · English &amp; Telugu
+                    </span>
                   </a>
                 </div>
               </div>
             </Reveal>
             <Reveal delay={0.2}>
               <div className="flex h-full flex-col justify-between gap-5 sm:col-span-2 lg:col-span-1">
-                <a
-                  href={settings.mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="link-sweep inline-flex items-center gap-2 text-sm font-bold text-clay"
-                >
-                  Get directions
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </a>
+                <div className="flex flex-col gap-2.5">
+                  <a
+                    href={settings.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-sweep inline-flex items-center gap-2 text-sm font-bold text-clay"
+                  >
+                    Get directions
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                  <Link
+                    href="/hyderabad"
+                    className="link-sweep inline-flex items-center gap-2 text-sm font-bold text-clay"
+                  >
+                    Hyderabad &amp; outreach consultations
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </div>
                 <Link href="/book" className="btn btn-gold h-[54px] w-full text-[13px]">
                   <span className="btn-sweep" aria-hidden="true" />
                   <CalendarCheck className="relative h-[18px] w-[18px]" aria-hidden="true" />
-                  Book an appointment
+                  Book an Assessment
                 </Link>
               </div>
             </Reveal>
           </div>
 
           <Reveal delay={0.25}>
-            <p className="mt-8 text-xs text-primary-foreground/55">
-              Send an appointment request online — our team confirms the slot by
-              phone. Sundays are not available for booking; requests roll to
-              the next working day.
+            <p className="mt-8 text-xs text-primary-foreground/70">
+              Walk-ins are welcome during clinic hours — an initial consultation
+              is ₹300, and treatment charges are explained after assessment.
+              Online requests are confirmed by phone; Sundays are unavailable,
+              so requests roll to the next working day.
             </p>
           </Reveal>
         </div>

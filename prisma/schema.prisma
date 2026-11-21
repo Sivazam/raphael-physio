@@ -182,7 +182,11 @@ model Exercise {
   services     Service[]
 }
 
-/// Cached Google reviews synced server-side from an authorized integration.
+/// Cached public reviews — the review cache shown on /reviews and the
+/// homepage. Rows arrive from (a) the authorized Google Places sync
+/// (`source: "google_places"`) and (b) clinic-approved collection from the
+/// clinic's public listings on other platforms (`source: "justdial" | …`,
+/// see src/lib/baked-content.ts). Either way the text is stored verbatim.
 model GoogleReview {
   id             String    @id // provider review id
   authorName     String?
@@ -191,7 +195,9 @@ model GoogleReview {
   text           String?
   relativeTime   String?
   postedAt       DateTime?
-  source         String    @default("google_business_profile") // google_business_profile | google_places
+  source         String    @default("google_business_profile") // google_business_profile | google_places | justdial | …
+  /// Link to the public listing the review was read from (collected rows).
+  sourceUrl      String?
   syncedAt       DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 }

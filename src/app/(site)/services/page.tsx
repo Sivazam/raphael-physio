@@ -21,7 +21,7 @@ import { serviceImageMeta } from "./_components/image-meta";
 export const metadata: Metadata = {
   title: "Physiotherapy & Rehabilitation Services",
   description:
-    "Orthopaedic physiotherapy, back and neck pain care, post-surgical and neurological rehabilitation, sports injury recovery, and in-patient & day care programmes in Rajamahendravaram.",
+    "Outpatient physiotherapy and personalised care, back and neck pain, advanced therapeutic techniques (manual therapy, dry needling, cupping, IASTM, FDM, BFRT), sports injuries, post-surgical and neurological rehabilitation, women's & men's pelvic health, and in-patient & day care programmes in Rajamahendravaram.",
   alternates: { canonical: "/services" },
   openGraph: {
     title: "Physiotherapy & Rehabilitation Services",

@@ -12,11 +12,11 @@ function MarqueeRow({ items, hidden }: { items: string[]; hidden?: boolean }) {
     >
       {items.map((item, i) => (
         <span key={i} className="flex items-center gap-8 sm:gap-12">
-          <span className="whitespace-nowrap font-display text-lg italic tracking-tight sm:text-xl">
+          <span className="whitespace-nowrap font-display text-lg italic tracking-tight text-white sm:text-xl">
             {item}
           </span>
           <Sparkle
-            className="h-4 w-4 shrink-0 opacity-70"
+            className="h-4 w-4 shrink-0 text-clay opacity-80"
             aria-hidden={hidden ? undefined : true}
           />
         </span>
@@ -26,8 +26,9 @@ function MarqueeRow({ items, hidden }: { items: string[]; hidden?: boolean }) {
 }
 
 /**
- * Gold marquee band — an infinite ticker of the clinic's real care
- * formats and programmes. The band that follows the hero, by design.
+ * The runner band — the logo's red carried into the page. A full-width
+ * ticker of the clinic's real care formats and programmes, sitting right
+ * under the hero like the red arc that sweeps across the emblem.
  *
  * Accessibility: the visible track is aria-hidden (it repeats); the
  * same phrases are provided once, off-screen, for assistive tech.
@@ -45,7 +46,12 @@ export function MarqueeBand({
   className?: string;
 }) {
   return (
-    <div className={cn("overflow-hidden bg-clay py-4 sm:py-5", className)}>
+    <div
+      className={cn(
+        "overflow-hidden bg-brand-red py-4 sm:py-5",
+        className,
+      )}
+    >
       <MarqueeRow items={items} hidden />
       <div
         className={cn("marquee", reverse && "marquee-reverse")}

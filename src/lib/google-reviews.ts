@@ -1,13 +1,18 @@
 import { db } from "@/lib/db";
+import { BAKED_REVIEWS } from "@/lib/baked-content";
 
 /**
- * Google reviews integration — SERVER-ONLY module.
+ * Public-review cache — SERVER-ONLY module.
  *
  * IMPORTANT (honesty policy): this module must never fabricate review data.
- * Ratings, review counts and review text appear on the website ONLY when they
- * have been retrieved from Google through an authorized API integration and
- * cached in the `GoogleReview` table. When the integration is not configured,
- * every public surface renders an explicit "not connected yet" state.
+ * Ratings, review counts and review text appear on the website ONLY when
+ * they come from a real public source: either the authorized Google
+ * Places integration (rows with source "google_places") or reviews
+ * collected verbatim from the clinic's public listings — Google Maps,
+ * Justdial, Lybrate, Facebook — with the clinic owner's approval (see
+ * BAKED_REVIEWS in src/lib/baked-content.ts for the provenance contract).
+ * When neither exists, every public surface renders an explicit
+ * "not connected yet" state.
  *
  * NOTE: the `server-only` package is not installed in this project, so this
  * module cannot enforce it at build time. It imports Prisma and reads
@@ -31,7 +36,8 @@ import { db } from "@/lib/db";
  *
  * With both GOOGLE_PLACES_API_KEY and GOOGLE_PLACE_ID set, reviews are synced
  * from the Google Places API (New) Place Details endpoint using the field mask
- * `rating,userRatingCount,reviews`.
+ * `rating,userRatingCount,reviews` — freshly synced Google rows simply join the
+ * same cache the collected reviews live in.
  *
  * LIMITATIONS THAT MUST BE COMMUNICATED ON THE PAGE (not hidden):
  * - The Places API returns only a small, recent window of reviews (typically
@@ -40,9 +46,10 @@ import { db } from "@/lib/db";
  *   The UI must never imply the cached rows are the complete review history.
  * - The rating shown is computed from the cached (recent) reviews, and is
  *   labelled as such. Google's own overall place rating is returned by the
- *   API but there is no DB column for it (see worklog note to the
- *   orchestrator: consider `ratingValue`/`ratingCount` columns on
- *   ReviewSyncState to cache and display Google's official aggregate).
+ *   API but there is no DB column for it — the clinic's VERIFIED public
+ *   listing ratings (Google 4.8, Justdial 4.7, Lybrate 4.3) live in
+ *   SITE.publicListings and are displayed attributed + linked, never
+ *   merged into an invented aggregate.
  * - The Google Business Profile API (preferred by the master plan for full
  *   review history) requires the clinic's own OAuth authorization; the
  *   Places adapter here is the secondary option. `ReviewSyncState.provider`
@@ -73,8 +80,32 @@ export interface PublicReview {
   rating: number;
   text: string | null;
   relativeTime: string | null;
-  /** ISO string, null when Google did not return an absolute date. */
+  /** ISO string, null when the source did not publish a date. */
   postedAt: string | null;
+  /** Where the review was read: "google_places" | "justdial" | … */
+  source: string;
+  /** Link to the public listing the review lives on, when known. */
+  sourceUrl: string | null;
+}
+
+/** Display label for a review's origin platform. */
+export const REVIEW_SOURCE_LABELS: Record<string, string> = {
+  google_places: "Google",
+  google_business_profile: "Google",
+  justdial: "Justdial",
+  lybrate: "Lybrate",
+  facebook: "Facebook",
+};
+
+/** Human label for the link out to a review's platform. */
+export function reviewSourceLabel(source: string): string {
+  return REVIEW_SOURCE_LABELS[source] ?? "the listing";
+}
+
+/** Fallback author label for reviews whose author the platform anonymised. */
+export function reviewAuthorFallback(source: string): string {
+  const label = REVIEW_SOURCE_LABELS[source] ?? "public listing";
+  return `a patient on ${label}`;
 }
 
 /**
@@ -341,8 +372,14 @@ async function recordSyncError(message: string): Promise<void> {
 
 /**
  * Read the cached reviews + sync bookkeeping. NEVER throws and NEVER
- * contacts Google — the page renders from the DB alone. `cacheError: true`
- * signals a degraded read (callers decide how to present that honestly).
+ * contacts any external platform — the page renders from the cache alone.
+ *
+ * Resolution order (the same safety net the content catalog uses): SQLite
+ * rows when the database is reachable and holding rows; otherwise the
+ * baked snapshot of collected reviews (src/lib/baked-content.ts), so a
+ * database-less deployment serves the same published reviews. `cacheError:`
+ * true signals a degraded read of the DB itself (the baked fallback has
+ * already answered by then).
  */
 export async function getReviewSnapshot(): Promise<ReviewSnapshot> {
   const configured = isGoogleReviewsConfigured();
@@ -357,6 +394,25 @@ export async function getReviewSnapshot(): Promise<ReviewSnapshot> {
     ]);
   } catch {
     cacheError = true;
+  }
+
+  // Database-less / empty-cache fallback: the published collected reviews.
+  // Shaped exactly like cache rows so every downstream surface (sorting,
+  // averaging, JSON-LD) treats both paths identically.
+  if (rows.length === 0) {
+    rows = BAKED_REVIEWS.map((r) => ({
+      id: r.id,
+      authorName: r.authorName,
+      authorPhotoUrl: null,
+      rating: r.rating,
+      text: r.text,
+      relativeTime: r.relativeTime,
+      postedAt: r.postedAt ? new Date(r.postedAt) : null,
+      source: r.source,
+      sourceUrl: r.sourceUrl,
+      syncedAt: new Date(r.syncedAt),
+      updatedAt: new Date(r.syncedAt),
+    }));
   }
 
   // Newest first; undated reviews last (sorted by sync time as a fallback).
@@ -380,6 +436,8 @@ export async function getReviewSnapshot(): Promise<ReviewSnapshot> {
       text: r.text,
       relativeTime: r.relativeTime,
       postedAt: r.postedAt ? r.postedAt.toISOString() : null,
+      source: r.source,
+      sourceUrl: r.sourceUrl,
     }));
 
   // Average of the cached reviews only — labelled as such downstream.

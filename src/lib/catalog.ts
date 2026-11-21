@@ -4,9 +4,11 @@ import {
   BAKED_EXERCISES,
   BAKED_EXERCISE_CATEGORIES,
   BAKED_SERVICES,
+  BAKED_THERAPISTS,
   type CatalogExercise,
   type CatalogExerciseCategory,
   type CatalogService,
+  type CatalogTherapist,
 } from "@/lib/baked-content";
 
 /**
@@ -168,6 +170,25 @@ export const getExerciseCategories = cache(
     );
   }
 );
+
+/* ---------------------------------------------------------------- therapists */
+
+/**
+ * Every PUBLISHED therapist — the clinic's approved treating team. Database
+ * rows when present; the baked snapshot (clinic-approved profiles from the
+ * content brief) otherwise, so the team page survives database-less deploys.
+ */
+export const getPublishedTherapists = cache(async (): Promise<CatalogTherapist[]> => {
+  const rows = await listOrBaked(
+    () =>
+      db.therapist.findMany({
+        where: { status: "published" },
+        orderBy: { sortOrder: "asc" },
+      }) as Promise<CatalogTherapist[]>,
+    BAKED_THERAPISTS
+  );
+  return rows;
+});
 
 /* ------------------------------------------------------------------ hours */
 // Operating-hours resilience lives in @/lib/settings (getOperatingHours),

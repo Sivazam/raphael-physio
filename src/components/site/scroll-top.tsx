@@ -67,7 +67,7 @@ export function ScrollTop() {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.6, y: 14 }}
           transition={{ duration: 0.28, ease: EASE_OUT }}
-          className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-primary/95 text-primary-foreground shadow-[0_14px_35px_-12px_oklch(0.25_0.03_60_/_0.55)] backdrop-blur-sm outline-offset-2 transition-colors duration-300 hover:bg-ink-soft hover:text-clay focus-visible:outline-2 focus-visible:outline-clay sm:bottom-8 sm:right-8 sm:h-12 sm:w-12"
+          className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-primary/95 text-primary-foreground shadow-[0_14px_35px_-12px_oklch(0.25_0.03_60_/_0.55)] backdrop-blur-sm outline-offset-2 transition-colors duration-300 hover:bg-brand-red hover:text-white focus-visible:outline-2 focus-visible:outline-clay sm:bottom-8 sm:right-8 sm:h-12 sm:w-12"
           aria-label="Back to top"
           title="Back to top"
         >

@@ -2,37 +2,49 @@
 
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { ClipboardList, Route, Stethoscope, Home } from "lucide-react";
+import {
+  ClipboardList,
+  Route,
+  Stethoscope,
+  Home,
+  TrendingUp,
+} from "lucide-react";
 
 /* ------------------------------------------------------------------ *
  * PATHWAY — "How care works", told as a scroll-linked progress rail.
  *
  * A gold rail fills as the steps cross the viewport; each step lifts
  * in with a masked number. Static and fully readable without motion.
- * Honest copy: describes the clinic's actual process shape
- * (assess → plan → treat → return) without inventing outcomes.
+ * Honest copy: the clinic's own five-step approach (content brief Q07 —
+ * Listen, Assess, Understand/Plan, Treat & Monitor, Follow Through)
+ * without inventing outcomes.
  * ------------------------------------------------------------------ */
 
 const STEPS = [
   {
     icon: ClipboardList,
-    title: "Assess",
-    text: "A thorough first assessment — history, movement, and what daily life actually demands of you.",
+    title: "Listen",
+    text: "We begin by listening to your concerns and understanding how the pain, injury or movement difficulty started — your daily routine, occupation, activities, previous injuries and relevant medical history.",
   },
   {
     icon: Route,
-    title: "Plan",
-    text: "A structured programme agreed with you and your family: frequency, format, and what progress will look like.",
+    title: "Assess",
+    text: "A comprehensive physical assessment — movement, posture, mobility, strength and function — brought together to identify likely causes, contributing factors and triggers.",
   },
   {
     icon: Stethoscope,
-    title: "Treat",
-    text: "Hands-on therapy and graded exercise across our sessions — in-patient or day care, as clinically right.",
+    title: "Plan",
+    text: "A personalised treatment strategy built around your age, health history, assessment findings and recovery goals. No two patients receive the same routine.",
+  },
+  {
+    icon: TrendingUp,
+    title: "Treat & monitor",
+    text: "Treatment progresses under regular review — pain, movement, strength and function are monitored, and the approach adapts as you respond.",
   },
   {
     icon: Home,
-    title: "Return",
-    text: "Planned discharge home with clear guidance, and therapist-reviewed exercises you can keep following.",
+    title: "Follow through",
+    text: "Recovery with follow-up guidance, rehabilitation advice and preventive strategies — helping you return to normal activities as safely and fully as possible, and helping progress hold.",
   },
 ] as const;
 
@@ -74,7 +86,7 @@ export function Pathway() {
                 className="h-6 w-6 text-clay-deep sm:h-7 sm:w-7"
                 aria-hidden="true"
               />
-              <span className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-ink font-sans text-[10px] font-bold text-clay">
+              <span className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-brand-red font-sans text-[10px] font-bold text-white">
                 {i + 1}
               </span>
             </span>
@@ -82,7 +94,7 @@ export function Pathway() {
               <h3 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
                 {step.title}
               </h3>
-              <p className="mt-2 max-w-xl text-base leading-relaxed text-muted-foreground">
+              <p className="mt-2 max-w-xl text-base leading-relaxed text-primary-foreground/75">
                 {step.text}
               </p>
             </div>

@@ -26,7 +26,7 @@ interface CardMarqueeProps {
   speed?: number;
   /** Accessible name of the scrolling region. */
   ariaLabel: string;
-  /** Width of the soft edge fades in px. 0 disables. Default 28. */
+  /** Width of the soft edge fades in px. 0 disables. Default 88. */
   fade?: number;
   /** Classes for the outer region (horizontal padding, background…). */
   className?: string;
@@ -71,7 +71,7 @@ export function CardMarquee({
   direction = "left",
   speed = 30,
   ariaLabel,
-  fade = 28,
+  fade = 88,
   className,
   groupClassName = "gap-5 pr-5",
 }: CardMarqueeProps) {

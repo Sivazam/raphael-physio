@@ -1,13 +1,18 @@
-import { Star } from "lucide-react";
+import { Quote, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { PublicReview } from "@/lib/google-reviews";
+import {
+  reviewAuthorFallback,
+  reviewSourceLabel,
+  type PublicReview,
+} from "@/lib/google-reviews";
 
 /**
  * Server-rendered review display parts for /reviews.
  * No client JavaScript — stars are pure CSS overlays with text alternatives.
  *
  * HONESTY: every one of these components renders only data handed to it
- * (cached rows from the Google integration). They are never fed invented
+ * (cached rows from the authorized Google sync or verbatim reviews
+ * collected from the clinic's public listings). They are never fed invented
  * ratings, authors or text, and the unconfigured page state uses none of
  * them — no star glyphs appear anywhere on the page until real data does.
  */
@@ -80,20 +85,22 @@ export function StarRating({
 
 interface ReviewCardProps {
   review: PublicReview;
-  /** Link to the clinic's Google listing ("Read on Google"). */
+  /** Fallback link when the row carries no source URL (legacy Google rows). */
   listingUrl: string;
   /** Clinic-local date formatting for undated reviews. */
   formatDate: (iso: string) => string;
 }
 
-/** One cached Google review, exactly as synced. */
+/** One cached public review, exactly as collected/synced. */
 export function ReviewCard({ review, listingUrl, formatDate }: ReviewCardProps) {
-  const author = review.author ?? "Google user";
-  const initial = author.trim().charAt(0).toUpperCase() || "G";
+  const platform = reviewSourceLabel(review.source);
+  const author = review.author ?? reviewAuthorFallback(review.source);
+  const initial = author.trim().charAt(0).toUpperCase() || "P";
   const when = review.relativeTime ?? (review.postedAt ? formatDate(review.postedAt) : null);
+  const href = review.sourceUrl ?? listingUrl;
 
   return (
-    <article className="rounded-2xl border border-border/70 bg-card p-5 transition-colors duration-300 hover:border-clay/60">
+    <article className="flex h-full flex-col rounded-2xl border border-border/70 bg-card p-5 transition-colors duration-300 hover:border-clay/60">
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
@@ -112,23 +119,74 @@ export function ReviewCard({ review, listingUrl, formatDate }: ReviewCardProps) 
         <StarRating value={review.rating} labelPrefix="Rated" />
       </div>
       {review.text && (
-        <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-foreground/90">
+        <p className="mb-3 mt-3 whitespace-pre-line text-sm leading-relaxed text-foreground/90">
           {review.text}
         </p>
       )}
       {!review.text && (
-        <p className="mt-3 text-sm italic leading-relaxed text-muted-foreground">
+        <p className="mb-3 mt-3 text-sm italic leading-relaxed text-muted-foreground">
           This review was posted without written text.
         </p>
       )}
-      <div className="mt-4 border-t border-border/60 pt-3 text-right">
+      <div className="mt-auto border-t border-border/60 pt-3 text-right">
         <a
-          href={listingUrl}
+          href={href}
           target="_blank"
           rel="noopener noreferrer"
           className="link-sweep text-xs font-bold text-clay-deep"
         >
-          Read on Google
+          Read on {platform}
+        </a>
+      </div>
+    </article>
+  );
+}
+
+interface ReviewExcerptCardProps {
+  /** The fragment exactly as captured — never completed or polished. */
+  text: string;
+  /** Where the excerpt was read: "justdial" | … */
+  source: string;
+  /** Link to the public listing the full review lives on. */
+  sourceUrl: string;
+}
+
+/**
+ * A clearly-labelled EXCERPT from a public review whose full text was never
+ * publicly visible to the collector. Rendered without stars (its rating is
+ * unknown), with an explicit excerpt label and a link to the full review.
+ * Never presented as a complete review.
+ */
+export function ReviewExcerptCard({
+  text,
+  source,
+  sourceUrl,
+}: ReviewExcerptCardProps) {
+  const platform = reviewSourceLabel(source);
+  return (
+    <article className="flex h-full flex-col rounded-2xl border border-dashed border-border bg-paper p-5">
+      <div className="flex items-center gap-3">
+        <span
+          aria-hidden="true"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-card text-clay-deep"
+        >
+          <Quote className="h-4 w-4" strokeWidth={1.75} />
+        </span>
+        <p className="min-w-0 flex-1 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+          Excerpt · {platform}
+        </p>
+      </div>
+      <p className="mb-3 mt-3 text-sm italic leading-relaxed text-foreground/85">
+        &ldquo;…{text}&hellip;&rdquo;
+      </p>
+      <div className="mt-auto border-t border-border/60 pt-3 text-right">
+        <a
+          href={sourceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="link-sweep text-xs font-bold text-clay-deep"
+        >
+          Continue reading on {platform}
         </a>
       </div>
     </article>
@@ -139,16 +197,21 @@ interface GoogleAttributionProps {
   listingUrl: string;
   /** Total reviews Google reports, when a sync recorded it. */
   googleTotalReviews: number | null;
+  /** Other verified public listings shown on the page (SITE.publicListings). */
+  platformsNote?: string;
 }
 
 /**
- * Google attribution + limitations note. Required whenever Google review
- * content is displayed: the source is named, and the fact that the API
- * returns only a recent window (not the complete history) is stated plainly.
+ * Source attribution + limitations note. Required whenever review content
+ * is displayed: the source is named, the fact that a synced/collected window
+ * is only part of the public review history is stated plainly, and every
+ * other platform the clinic is reviewed on is linked rather than merged
+ * into an invented aggregate.
  */
 export function GoogleAttribution({
   listingUrl,
   googleTotalReviews,
+  platformsNote,
 }: GoogleAttributionProps) {
   return (
     <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
@@ -161,14 +224,15 @@ export function GoogleAttribution({
       >
         the clinic&apos;s Google listing
       </a>{" "}
-      and shown exactly as Google returns them — never edited, selected or
-      rewritten by the clinic.{" "}
+      and the clinic&apos;s other public listings — shown exactly as patients
+      posted them, never edited, selected or rewritten by the clinic.{" "}
       {googleTotalReviews
         ? `Google reports ${googleTotalReviews} total ${
             googleTotalReviews === 1 ? "review" : "reviews"
-          } for this listing — this page shows the most recent synced window, not the complete history.`
-        : "Google's API shares only a small number of recent reviews — this page shows the most recent synced window, not the clinic's complete review history."}{" "}
-      Read every review on Google via the link above.
+          } for this listing — this page shows the reviews it has collected, not the complete history.`
+        : "This page shows the reviews it has collected — the complete history lives on each platform, linked from every review."}{" "}
+      {platformsNote}{" "}
+      Read every review on the platform it was posted on, via the links above.
     </p>
   );
 }

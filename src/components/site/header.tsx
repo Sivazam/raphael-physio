@@ -21,6 +21,7 @@ const NAV_ITEMS = [
   { href: "/exercises", label: "Exercises" },
   { href: "/stories", label: "Stories" },
   { href: "/reviews", label: "Reviews" },
+  { href: "/hyderabad", label: "Hyderabad" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -62,7 +63,7 @@ export function SiteHeader({ phoneDisplay, phoneHref, hoursSummary }: HeaderProp
               aria-hidden="true"
               className="inline-block h-1.5 w-1.5 rounded-full bg-clay"
             />
-            In-Patient &amp; Day Care Centre · Jampet Road, Rajamahendravaram
+            An Integrated &amp; Advanced Physio Centre · Jampet Road, Rajamahendravaram
           </p>
           <div className="flex items-center gap-6">
             <span className="normal-case tracking-normal text-primary-foreground/75">
@@ -114,7 +115,15 @@ export function SiteHeader({ phoneDisplay, phoneHref, hoursSummary }: HeaderProp
                           : "text-foreground/75 hover:text-foreground",
                       )}
                     >
-                      {item.label}
+                      <span className="relative">
+                        {item.label}
+                        {active && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute -bottom-1 left-1/2 h-[3px] w-[3px] -translate-x-1/2 rounded-full bg-brand-red"
+                          />
+                        )}
+                      </span>
                     </Link>
                   </li>
                 );
@@ -123,10 +132,10 @@ export function SiteHeader({ phoneDisplay, phoneHref, hoursSummary }: HeaderProp
           </nav>
 
           <div className="flex items-center gap-2.5">
-            {/* gold book pill */}
+            {/* runner-red book pill — the logo's red marks the action */}
             <Link
               href="/book"
-              className="btn btn-gold hidden h-11 text-[12px] sm:inline-flex lg:h-10 xl:px-4"
+              className="btn btn-red hidden h-11 text-[12px] sm:inline-flex lg:h-10 xl:px-4"
             >
               <span className="btn-sweep" aria-hidden="true" />
               Book Appointment

@@ -5,14 +5,17 @@ import {
 } from "@/lib/google-reviews";
 
 /**
- * GET /api/reviews — serve the DB-cached Google reviews to the reviews page
+ * GET /api/reviews — serve the cached public reviews to the reviews page
  * (and any future consumer, e.g. the homepage review section).
  *
  * Honesty contract:
- * - The response is built ONLY from cached DB rows. Nothing is fabricated,
- *   and no rating/count fields exist unless real synced data backs them.
- * - When the integration is not configured, `configured` is `false` and the
- *   payload contains no rating, no reviews and no counts — by design.
+ * - The response is built ONLY from cached rows — synced from the authorized
+ *   Google Places integration or collected verbatim from the clinic's public
+ *   listings (see BAKED_REVIEWS for the provenance contract). Nothing is
+ *   fabricated, and no rating/count fields exist unless real data backs them.
+ * - When the Google integration is not configured, `configured` is `false` —
+ *   collected reviews still serve; the automatic sync stays dormant until
+ *   GOOGLE_PLACES_API_KEY + GOOGLE_PLACE_ID are set.
  * - API keys and raw provider errors are never exposed. The snapshot only
  *   carries a coarse lastSyncStatus.
  *
