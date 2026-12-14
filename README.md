@@ -23,7 +23,7 @@ Live site: https://raphael-physio.vercel.app
 - Google reviews are synced on a schedule (`GOOGLE_PLACES_API_KEY`, `GOOGLE_REVIEWS_SYNC_INTERVAL_HOURS`)
 - SMS notifications go through a queue table, with the provider set by `SMS_PROVIDER`
 - Content (services, therapists, exercises, hours) is stored in a database, not hard-coded
-- **Two storage paths:** a local SQLite database (Prisma) when one is available, and Firestore over REST on serverless hosts such as Vercel that have no database file (see `src/lib/store.ts`)
+- **Two storage paths:** a local SQLite database (Prisma) when one is available, and Firestore over REST on serverless hosts such as Vercel that have no database file
 
 ## Tech stack
 
